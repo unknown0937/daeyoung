@@ -140,7 +140,7 @@ input,textarea{font:inherit;color:inherit}
 .top h2{font-size:1.05em;font-weight:700;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .act{color:var(--blue);font-size:1em;white-space:nowrap;min-width:2.5em;text-align:right}
 .big{font-size:2em;font-weight:800;padding:0 var(--gap) .3em}
-.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll{flex:1 1 0;min-height:0;overscroll-behavior:contain;touch-action:pan-y;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .row{display:flex;align-items:center;gap:.8em;padding:.75em var(--gap);border-bottom:.5px solid var(--line);cursor:pointer;min-width:0}
 .row .av{width:3em;height:3em;border-radius:50%;flex:none;background:#3a3a3c center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;color:#ddd}

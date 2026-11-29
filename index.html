@@ -18,18 +18,16 @@ const DATA = {
   phase2: { dateLabel: '12월 1일 화요일', ymd: '2026-12-01', startMin: 17 * 60 + 47, battery: 23, weather: { place: '서울', temp: '3°', sky: '흐림', icon: 'cloud' }, weatherAfter: { place: '서울', temp: '5°', sky: '맑음', icon: 'sun' }, dday: 100 },
   phase1Seconds: 300,          // 99일이 진행되는 실제 시간(초)
 
-  contacts: ['구미bear', '김래원👄👄👄', '김대영🐶', '김홍중', '리쿠', '료', '사쿠야', '시온', '안수아 찐', '엄마', '아빠', '최산'],
+  contacts: ['구미bear', '김래원👄👄👄', '김대영🐶', '료', '사쿠야', '시온', '안수아 찐', '엄마', '아빠', '최산'],
 
   /* 카톡 친구들 (send: 'unread' = 보내도 안 읽음, 'no' = 보낼 수 없음) */
   friends: [
     { id: 'raewon', name: '김래원👄👄👄', pf: 'raewonProfile', send: 'unread', rows: [['d', '2026년 11월 28일 토요일'], ['t', '오후 11:02', '야 너 다음 주에 시간 돼?'], ['m', '오후 11:30', '수요일 빼고 다 됨'], ['t', '오후 11:31', 'ㅇㅋ 연락할게']] },
     { id: 'sua', name: '안수아 찐', pf: 'suaProfile', send: 'unread', rows: [['d', '2026년 11월 27일 금요일'], ['t', '오후 4:18', '려원아 그 카페 이름 뭐였지'], ['m', '오후 4:25', '망원동 거기?'], ['t', '오후 4:25', 'ㅇㅇ 사진 보내줘ㅋㅋ']] },
     { id: 'ryo', name: '료', pf: null, send: 'no', rows: [['d', '2026년 11월 20일 금요일'], ['t', '오후 6:12', '려원아 형 생일 때 고마웠어ㅋㅋ'], ['m', '오후 6:30', '뭘요ㅋㅋㅋ']] },
-    { id: 'riku', name: '리쿠', pf: null, send: 'no', rows: [['d', '2026년 11월 16일 월요일'], ['t', '오후 1:05', '려원아 다음에 다 같이 밥 먹자!'], ['m', '오후 1:20', '좋아요 오빠!']] },
     { id: 'san', name: '최산', pf: null, send: 'no', rows: [['d', '2026년 11월 26일 목요일'], ['t', '오전 2:14', '려원아 우영이가 자꾸 술마시고 너 얘기한다;;;']] },
-    { id: 'hongjoong', name: '김홍중', pf: null, send: 'no', rows: [['d', '2026년 11월 18일 수요일'], ['t', '오후 10:47', '응 잘 들어가~~']] },
   ],
-  kakaoOrder: ['dy', 'sakuya', 'gumi', 'raewon', 'sion', 'sua', 'san', 'ryo', 'hongjoong', 'riku'],
+  kakaoOrder: ['dy', 'sakuya', 'gumi', 'raewon', 'sion', 'sua', 'san', 'ryo'],
   mijiName: '왱',   // 구미bear(구미지)한테 '미지', '구미지'라고 부르면 오는 답장
   gumiKakao: ['ㅋㅋㅋ', '헐 ㄹㅇ?', '웅웅', '이따 연락해', 'ㅋㅋㅋㅋ 미쳤다', '오케이'],
   dyName: '김대영🐶',
@@ -659,7 +657,7 @@ input,textarea{font:inherit;color:inherit}
 .top h2{font-size:1.05em;font-weight:700;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .act{color:var(--blue);font-size:1em;white-space:nowrap;min-width:2.5em;text-align:right}
 .big{font-size:2em;font-weight:800;padding:0 var(--gap) .3em}
-.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll{flex:1 1 0;min-height:0;overscroll-behavior:contain;touch-action:pan-y;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .row{display:flex;align-items:center;gap:.8em;padding:.75em var(--gap);border-bottom:.5px solid var(--line);cursor:pointer;min-width:0}
 .row .av{width:3em;height:3em;border-radius:50%;flex:none;background:#3a3a3c center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;color:#ddd}
@@ -1504,7 +1502,7 @@ function openRoom(v, id) {
   const send = () => { const t = inp.value.trim(); if (!t || inp.disabled) return; inp.value = ''; userSend(id, t); };
   v.querySelector('#sendBtn').onclick = send;
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
-  v.querySelector('#plusBtn').onclick = () => { if (c.blocked) return; v.querySelector('#plusMenu').classList.toggle('hide'); scrollEnd(); };
+  v.querySelector('#plusBtn').onclick = () => { if (c.blocked) return; v.querySelector('#plusMenu').classList.toggle('hide'); scrollEnd(true); };
   v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
     v.querySelector('#plusMenu').classList.add('hide');
     if (b.dataset.p === 'loc') shareLocation(id); else toast(b.dataset.p === 'album' ? '지금은 사진을 보낼 수 없어요' : '카메라를 열 수 없어요');
@@ -1521,7 +1519,11 @@ function updateInputLock() {
   if (!c.blocked) inp.placeholder = c.send === 'no' ? '메시지를 보낼 수 없어요' : lock ? '잠시만요…' : '메시지 입력';
 }
 function updatePlusGlow() { const b = L('app').querySelector('#plusBtn'); if (b) b.classList.toggle('glow', S.openChat === 'dy' && S.story.locAsked && !S.story.locShared); }
-function scrollEnd() { const s = L('app').querySelector('#msgScroll'); if (s) requestAnimationFrame(() => s.scrollTop = s.scrollHeight); }
+function scrollEnd(force) {
+  const s = L('app').querySelector('#msgScroll'); if (!s) return;
+  if (!s.dataset.watch) { s.dataset.watch = 1; s.addEventListener('scroll', () => { s.dataset.bottom = (s.scrollHeight - s.scrollTop - s.clientHeight < 90) ? 1 : 0; }, { passive: true }); force = true; }
+  if (force || s.dataset.bottom !== '0') requestAnimationFrame(() => { s.scrollTop = s.scrollHeight; s.dataset.bottom = 1; });
+}
 
 function msgEl(c, m, prev, next) {
   if (m.k === 'date') return h(`<div class="dsep">${esc(m.text)}</div>`);
@@ -1553,7 +1555,7 @@ function pushMsg(id, m, store = S.chats) {
     const box = v.querySelector('#msgs');
     // 앞 말풍선 시간 정리
     if (prev && prev.k === 'msg' && prev.from === m.from && prev.time === m.time) { const last = box.lastElementChild; const t = last && last.querySelector('.mtime'); if (t) t.remove(); }
-    box.appendChild(msgEl(c, m, prev, null)); scrollEnd(); return true;
+    box.appendChild(msgEl(c, m, prev, null)); scrollEnd(m.from === 'me'); return true;
   }
   if (store === S.sms && S.app === 'sms' && S.openChat === id) { const box = v.querySelector('#msgs'); box.appendChild(smsEl(m, c, prev)); scrollEnd(); return true; }
   return false;
@@ -1968,7 +1970,7 @@ function smsRoom(v, id) {
   v.querySelector('.act').onclick = () => alertBox({ title: '이 대화를 삭제할까요?', text: '삭제하면 되돌릴 수 없어요.', ok: '삭제', danger: true, onOk: () => { delete S.sms[id]; toast('대화를 삭제했어요'); S.openChat = null; APPS.sms(v); refreshBadges(); } });
   const box = v.querySelector('#msgs'); c.msgs.forEach((m, i) => box.appendChild(smsEl(m, c, c.msgs[i - 1])));
   c.unread = 0; clearNotifs(id); refreshBadges(); scrollEnd();
-  const inp = v.querySelector('#inp'); const send = () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; const m = { k: 'msg', from: 'me', time: fmt(nowMin()), text: t }; c.msgs.push(m); box.appendChild(smsEl(m, c, c.msgs[c.msgs.length - 2])); scrollEnd(); };
+  const inp = v.querySelector('#inp'); const send = () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; const m = { k: 'msg', from: 'me', time: fmt(nowMin()), text: t }; c.msgs.push(m); box.appendChild(smsEl(m, c, c.msgs[c.msgs.length - 2])); scrollEnd(true); };
   v.querySelector('.send').onclick = send; inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
 }
 

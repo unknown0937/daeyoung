@@ -402,7 +402,7 @@ function openRoom(v, id) {
   const send = () => { const t = inp.value.trim(); if (!t || inp.disabled) return; inp.value = ''; userSend(id, t); };
   v.querySelector('#sendBtn').onclick = send;
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
-  v.querySelector('#plusBtn').onclick = () => { if (c.blocked) return; v.querySelector('#plusMenu').classList.toggle('hide'); scrollEnd(); };
+  v.querySelector('#plusBtn').onclick = () => { if (c.blocked) return; v.querySelector('#plusMenu').classList.toggle('hide'); scrollEnd(true); };
   v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
     v.querySelector('#plusMenu').classList.add('hide');
     if (b.dataset.p === 'loc') shareLocation(id); else toast(b.dataset.p === 'album' ? '지금은 사진을 보낼 수 없어요' : '카메라를 열 수 없어요');
@@ -419,7 +419,11 @@ function updateInputLock() {
   if (!c.blocked) inp.placeholder = c.send === 'no' ? '메시지를 보낼 수 없어요' : lock ? '잠시만요…' : '메시지 입력';
 }
 function updatePlusGlow() { const b = L('app').querySelector('#plusBtn'); if (b) b.classList.toggle('glow', S.openChat === 'dy' && S.story.locAsked && !S.story.locShared); }
-function scrollEnd() { const s = L('app').querySelector('#msgScroll'); if (s) requestAnimationFrame(() => s.scrollTop = s.scrollHeight); }
+function scrollEnd(force) {
+  const s = L('app').querySelector('#msgScroll'); if (!s) return;
+  if (!s.dataset.watch) { s.dataset.watch = 1; s.addEventListener('scroll', () => { s.dataset.bottom = (s.scrollHeight - s.scrollTop - s.clientHeight < 90) ? 1 : 0; }, { passive: true }); force = true; }
+  if (force || s.dataset.bottom !== '0') requestAnimationFrame(() => { s.scrollTop = s.scrollHeight; s.dataset.bottom = 1; });
+}
 
 function msgEl(c, m, prev, next) {
   if (m.k === 'date') return h(`<div class="dsep">${esc(m.text)}</div>`);
@@ -451,7 +455,7 @@ function pushMsg(id, m, store = S.chats) {
     const box = v.querySelector('#msgs');
     // 앞 말풍선 시간 정리
     if (prev && prev.k === 'msg' && prev.from === m.from && prev.time === m.time) { const last = box.lastElementChild; const t = last && last.querySelector('.mtime'); if (t) t.remove(); }
-    box.appendChild(msgEl(c, m, prev, null)); scrollEnd(); return true;
+    box.appendChild(msgEl(c, m, prev, null)); scrollEnd(m.from === 'me'); return true;
   }
   if (store === S.sms && S.app === 'sms' && S.openChat === id) { const box = v.querySelector('#msgs'); box.appendChild(smsEl(m, c, prev)); scrollEnd(); return true; }
   return false;
@@ -866,7 +870,7 @@ function smsRoom(v, id) {
   v.querySelector('.act').onclick = () => alertBox({ title: '이 대화를 삭제할까요?', text: '삭제하면 되돌릴 수 없어요.', ok: '삭제', danger: true, onOk: () => { delete S.sms[id]; toast('대화를 삭제했어요'); S.openChat = null; APPS.sms(v); refreshBadges(); } });
   const box = v.querySelector('#msgs'); c.msgs.forEach((m, i) => box.appendChild(smsEl(m, c, c.msgs[i - 1])));
   c.unread = 0; clearNotifs(id); refreshBadges(); scrollEnd();
-  const inp = v.querySelector('#inp'); const send = () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; const m = { k: 'msg', from: 'me', time: fmt(nowMin()), text: t }; c.msgs.push(m); box.appendChild(smsEl(m, c, c.msgs[c.msgs.length - 2])); scrollEnd(); };
+  const inp = v.querySelector('#inp'); const send = () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; const m = { k: 'msg', from: 'me', time: fmt(nowMin()), text: t }; c.msgs.push(m); box.appendChild(smsEl(m, c, c.msgs[c.msgs.length - 2])); scrollEnd(true); };
   v.querySelector('.send').onclick = send; inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
 }
 
