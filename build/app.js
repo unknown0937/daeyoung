@@ -143,6 +143,7 @@ document.getElementById('sideBtn').onclick = () => { if (!S.on) powerOn(); else 
 
 /* 잠금화면 */
 function nIcon(app) {
+  if (app === 'remind') return `<div class="nicon" style="background:#fff"><svg width="70%" height="70%" viewBox="0 0 24 24"><circle cx="5" cy="7" r="2" fill="#0a84ff"/><circle cx="5" cy="12" r="2" fill="#ff453a"/><circle cx="5" cy="17" r="2" fill="#ff9f0a"/><path d="M9 7h11M9 12h11M9 17h11" stroke="#c7c7cc" stroke-width="1.6"/></svg></div>`;
   const a = { kakao: APPICON.kakao, sms: APPICON.sms, call: APPICON.phone, insta: APPICON.insta, naver: APPICON.naver }[app] || APPICON.sms;
   return `<div class="nicon" style="background:${a[0]}">${a[1].replace('<svg', '<svg width="62%" height="62%"')}</div>`;
 }
@@ -234,7 +235,7 @@ function unlock() {
   S.unlocked = true; homebar.classList.remove('hide');
   renderHome(); show('home');
   guideEl.textContent = '';
-  if (S.phase === 1 && !S.p1Started) startPhase1();
+  if (S.phase === 1 && !S.p1Started) { startPhase1(); T(() => { if (!S.insta.story && S.app !== 'insta') { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); vibrate(250); } }, 1500); }
   if (S.phase === 2 && S.story.lastSent && !S.story.lastRead) { /* 창밖 카톡 확인 후 */ }
   if (S.phase === 2 && S.story.lastSent && !S.story.postReady) preparePost();
 }
@@ -317,7 +318,7 @@ function banner(n) {
   const b = document.getElementById('banner');
   b.innerHTML = `${nIcon(n.app)}<div class="nb" style="flex:1;min-width:0"><div class="nt" style="display:flex;justify-content:space-between;font-size:.85em"><b>${esc(n.title)}</b><span style="color:#aaa;font-size:.9em">지금</span></div><div style="font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n.body)}</div></div>`;
   b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 3400);
-  b.onclick = () => { b.classList.remove('on'); if (!S.unlocked) return; if (n.app === 'kakao') openApp('kakao', n.chat); else if (n.app === 'sms') openApp('sms', n.chat); else if (n.app === 'insta') openApp('insta', n.chat); };
+  b.onclick = () => { b.classList.remove('on'); if (!S.unlocked) return; if (n.app === 'kakao') openApp('kakao', n.chat); else if (n.app === 'sms') openApp('sms', n.chat); else if (n.app === 'insta') openApp('insta', n.chat); else if (n.app === 'remind') { clearNotifs('storyHint'); openApp('insta', S.insta.story ? null : 'story'); } };
 }
 function notify(n) {
   n.time = n.time || fmt(nowMin());
@@ -1120,7 +1121,7 @@ APPS.insta = (v, arg) => {
       showEnding('해피엔딩', DATA.happyText);
     };
   };
-  if (arg === 'gumiDm') { inbox(); room(); } else feed();
+  if (arg === 'gumiDm') { inbox(); room(); } else if (arg === 'story') { feed(); storyCompose(); } else feed();
 };
 function receiveDm(text) {
   const I = S.insta; I.dm.push({ from: 'gumi', text, time: fmt(nowMin()) });
