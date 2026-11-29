@@ -1085,7 +1085,7 @@ APPS.insta = (v, arg) => {
   const igTabs = (on) => `<div class="igtabs"><button data-t="home" class="${on === 'home' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg></button><button><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg></button><button data-t="dm"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7z"/><path d="m10 13 4-4"/></svg></button><button data-t="me" class="me ${on === 'me' ? 'on' : ''}"><i style="background-image:url(${IMG.ryeowonIg})"></i></button></div>`;
   const bindTabs = () => v.querySelectorAll('.igtabs [data-t]').forEach(b => b.onclick = () => ({ home: feed, me: profile, dm: inbox })[b.dataset.t]());
   const profile = () => {
-    const D = DATA.insta; const grid = (I.posted ? ['post1'] : []).concat(D.grid); const off = I.posted ? 1 : 0;
+    const D = DATA.insta; const grid = D.grid.concat(I.posted ? ['post1'] : []); const off = 0;
     v.innerHTML = `<div class="scroll"><div class="pfhd"><b>${esc(D.me)}</b> <span>⌄</span></div>
     <div class="pftop"><div class="pfav"><div style="background-image:url(${IMG.ryeowonIg})"></div></div><div class="pfr"><div class="pfname">${esc(D.name)} <span>${esc(D.pronoun)}</span></div><div class="pfstats"><div><b>${esc(D.stats[0])}</b>게시물</div><div><b>${esc(D.stats[1])}</b>팔로워</div><div><b>${esc(D.stats[2])}</b>팔로잉</div></div></div></div>
     <div class="pfbio">${esc(D.bio)}</div>
