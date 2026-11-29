@@ -1652,7 +1652,7 @@ function classify(raw, table, who) {
   }
   let best = 'other', bs = 0;
   for (const [k, exs] of Object.entries(INTENT_EX)) {
-    if (!has(k)) continue;
+    if (!has(k) || k === 'flutterQ') continue;
     for (const e of exs) {
       if (!e) continue;
       let s = dice(c, e);
