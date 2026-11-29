@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>휴대폰 주인의 아이폰</title>
+<meta property="og:title" content="휴대폰 주인의 아이폰">
+<meta property="og:description" content="눌러서 전원 켜기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #2b2d31; --ink: #e8e8ea; --muted: #8b8d93; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'Noto Sans KR', system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 16px; overflow-x: hidden;
+  }
+  .label { font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+  .phone {
+    height: min(86vh, calc((100vw - 32px) * 19.5 / 9));
+    aspect-ratio: 9 / 19.5;
+    background: #0b0b0c; border-radius: 13% / 6%;
+    padding: 2.2%; box-shadow: 0 0 0 2px #4a4c52, 0 20px 50px rgba(0,0,0,.45);
+  }
+  .screen {
+    position: relative; width: 100%; height: 100%;
+    border-radius: 11.5% / 5.3%; overflow: hidden; background: #000; cursor: pointer;
+  }
+  .island {
+    position: absolute; top: 1.6%; left: 50%; transform: translateX(-50%);
+    width: 31%; height: 3.6%; background: #000; border-radius: 999px; z-index: 5;
+  }
+  .off {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #555; font-size: 14px; transition: opacity .5s;
+  }
+  .on {
+    position: absolute; inset: 0; opacity: 0; transition: opacity .6s;
+    background: url("assets/wallpaper.jpg") center / cover no-repeat;
+  }
+  .on::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.28); }
+  .clock {
+    position: absolute; top: 12%; width: 100%; text-align: center;
+    text-shadow: 0 1px 8px rgba(0,0,0,.35);
+  }
+  .clock .date { font-size: 15px; font-weight: 500; }
+  .clock .time { font-size: 64px; font-weight: 700; line-height: 1.1; }
+  .note {
+    position: absolute; bottom: 9%; width: 100%; text-align: center;
+    font-size: 13px; text-shadow: 0 1px 6px rgba(0,0,0,.5);
+  }
+  .home-bar {
+    position: absolute; bottom: 1.3%; left: 50%; transform: translateX(-50%);
+    width: 36%; height: 5px; border-radius: 99px; background: rgba(255,255,255,.85);
+  }
+  .screen.is-on .off { opacity: 0; pointer-events: none; }
+  .screen.is-on .on { opacity: 1; }
+  button.power {
+    font: inherit; font-size: 13px; color: var(--ink); background: #3a3c42;
+    border: 0; border-radius: 999px; padding: 8px 18px; cursor: pointer; visibility: hidden;
+  }
+  button.power.show { visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <div class="label">휴대폰 주인의 아이폰</div>
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="island"></div>
+      <div class="off">눌러서 전원 켜기</div>
+      <div class="on">
+        <div class="clock">
+          <div class="date" id="date"></div>
+          <div class="time" id="time"></div>
+        </div>
+        <div class="note">임시 페이지예요 · 곧 완성본으로 바뀌어요</div>
+        <div class="home-bar"></div>
+      </div>
+    </div>
+  </div>
+  <button class="power" id="power">화면 끄기</button>
+<script>
+  const screen = document.getElementById('screen');
+  const power = document.getElementById('power');
+  const days = ['일','월','화','수','목','금','토'];
+  function tick() {
+    const d = new Date();
+    document.getElementById('time').textContent =
+      d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    document.getElementById('date').textContent =
+      (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + days[d.getDay()] + '요일';
+  }
+  tick(); setInterval(tick, 10000);
+  screen.addEventListener('click', () => { screen.classList.add('is-on'); power.classList.add('show'); });
+  power.addEventListener('click', () => { screen.classList.remove('is-on'); power.classList.remove('show'); });
+</script>
+</body>
+</html>
