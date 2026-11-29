@@ -316,14 +316,14 @@ const REPLY_DY = {
   question: ['음… 그건 만나서 말해줄게', '좋은 질문이야ㅋㅋ 답은 너'],
   other: ['', '응응 / 려원아 나 지금 너무 설레 / 너랑 얘기하니까 좋다 / 계속 말해줘 / 오 진짜? / 헐 대박 / 너 말하는 거 다 귀여워 / 나 지금 웃고 있어'],
 };
-const OPPA_EXTRA = '오빠래ㅠㅠ / 한 번만 더 불러줘 / 려원이가 오빠라고 하니까 심장 터질 것 같아 / 아 나 지금 웃고 있어';
+const OPPA_EXTRA = '오빠래ㅠㅠ';   // '오빠'라고 처음 불렀을 때 딱 한 번만 붙음
 const SELFIE_AGAIN = '아까 보냈잖아ㅋㅋ 또 보고 싶어? / @selfie';
 
 const REPLY_WY = {
   sleep: ['파트너라도 하자는 건가? / 너랑 사귀고 싶긴 한데 / 그래도 난 만족해', '농담이야ㅋㅋ 반은 / 니가 먼저 말한 거다'],
   notThat: ['아… 그래? / 좀 실망인데ㅋㅋ', '기대한 내가 바보지 / 그럼 무슨 뜻이었는데'],
   kiss: ['오 갑자기?ㅋㅋㅋ / 역시 내가 제일 잘하지?', '그 얘기 계속하면 나 진짜 위험하다'],
-  sexy: ['오 좋다ㅋㅋㅋ / 그 말 오랜만에 듣네', '더 해줘 / 그거 너한테 들으니까 기분 좋네ㅎㅎ / 직접 확인하러 올래?ㅋㅋ'],
+  sexy: ['ㅋㅋㅋㅋㅋㅋ / 오랜만에 듣네', '더 해줘 / 그거 너한테 들으니까 기분 좋네ㅎㅎ / 직접 확인하러 올래?ㅋㅋ'],
   crush: ['또?ㅋㅋ', '두 번 반하는 거 쉽지 않은데 / 나는 한 번도 안 깼어'],
   mine: ['그 말 예전에 많이 들었는데ㅋㅋ', '다시 들으니까 좋네 / 아직도 유효해?'],
   seduce: ['꼬시는 중인데', '넘어오는 중이야? / 티 많이 나? 일부러 내는 건데'],
@@ -1677,7 +1677,7 @@ function onUserToDy(text) {
   let lines;
   if (intent === 'photo') { lines = S.selfieSent ? sp(SELFIE_AGAIN) : pickReply('dy', REPLY_DY, 'photo'); S.selfieSent++; }
   else lines = pickReply('dy', REPLY_DY, intent);
-  if (/오빠|오빵|옵빠/.test(text) && intent !== 'oppa') { const ex = sp(OPPA_EXTRA); lines = lines.concat(ex[Math.floor(Math.random() * ex.length)]); }
+  if (/오빠|오빵|옵빠/.test(text) && intent !== 'oppa' && !S.oppaExtraDone) { S.oppaExtraDone = true; lines = lines.concat(sp(OPPA_EXTRA)); }
   S.lastIntent.dy = intent;
   dyQueue = dyQueue.then(() => wait(rnd(500, 1000))).then(() => addIncoming('dy', lines));
   // 100일: 첫 답장 뒤 전화

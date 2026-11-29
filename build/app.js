@@ -577,7 +577,7 @@ function onUserToDy(text) {
   let lines;
   if (intent === 'photo') { lines = S.selfieSent ? sp(SELFIE_AGAIN) : pickReply('dy', REPLY_DY, 'photo'); S.selfieSent++; }
   else lines = pickReply('dy', REPLY_DY, intent);
-  if (/오빠|오빵|옵빠/.test(text) && intent !== 'oppa') { const ex = sp(OPPA_EXTRA); lines = lines.concat(ex[Math.floor(Math.random() * ex.length)]); }
+  if (/오빠|오빵|옵빠/.test(text) && intent !== 'oppa' && !S.oppaExtraDone) { S.oppaExtraDone = true; lines = lines.concat(sp(OPPA_EXTRA)); }
   S.lastIntent.dy = intent;
   dyQueue = dyQueue.then(() => wait(rnd(500, 1000))).then(() => addIncoming('dy', lines));
   // 100일: 첫 답장 뒤 전화
