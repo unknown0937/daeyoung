@@ -480,6 +480,8 @@ function classify(raw, table, who) {
   const n = normalize(raw), c = compact(n), q = /[?？]|냐$|니$|까$|어\?|해\?/.test(raw.trim());
   const has = k => k in table;
   // 규칙: 뜻이 갈리는 문장
+  if (/최재희/.test(c) && has('jaeheeFull')) return 'jaeheeFull';
+  if (/재희/.test(c) && has('jaehee')) return 'jaehee';
   if (/^[ㅋㅎ]+$/.test(c)) return has('laugh') ? 'laugh' : 'other';
   if (/^[ㅠㅜ]+$/.test(c)) return has('cry') ? 'cry' : 'other';
   if (S.lastIntent[who] === 'sleep' && /(그런|그)뜻|그런의미|그런거아니|그런말아니|오해/.test(c) && has('notThat')) return 'notThat';
