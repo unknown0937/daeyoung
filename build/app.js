@@ -1028,19 +1028,40 @@ APPS.insta = (v, arg) => {
     v.appendChild(el); const pr = el.querySelector('.prog'); requestAnimationFrame(() => pr.classList.add('run'));
     const t = setTimeout(() => el.remove(), 5100); el.querySelector('.x').onclick = () => { clearTimeout(t); el.remove(); };
   };
+  const IGU = 'm9u9u9';
+  const igAv = (sz) => `<div class="igav" style="width:${sz}em;height:${sz}em"></div>`;
   const inbox = () => {
-    v.innerHTML = `${topBar(esc(DATA.insta.me), ' ', '')}<div class="scroll">${I.dm.length ? `<div class="row dmrow" id="g"><div class="av" style="background:hsl(30 40% 40%)">곰</div><div class="rb"><div class="rt"><b>구미bear</b><span></span></div><div class="rp">m9u9u9 · ${esc(I.dm[I.dm.length - 1].text)}</div></div>${I.dmUnread ? '<span class="ub" style="background:var(--blue);min-width:.7em;height:.7em;padding:0"></span>' : ''}</div>` : '<p style="text-align:center;color:#888;padding:3em 0;font-size:.88em">메시지가 없어요</p>'}</div>`;
+    S.openChat = null;
+    const last = I.dm[I.dm.length - 1];
+    v.innerHTML = `<div class="igdmhd"><button class="back">${ICON.back}</button><b>${esc(DATA.insta.me)} <span style="font-size:.7em">⌄</span></b><svg class="igic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg></div>
+    <div class="igsearch">🔍 검색</div>
+    <div class="igsec"><b>메시지</b><span>요청</span></div>
+    <div class="scroll">${I.dm.length ? `<div class="igrow" id="g">${igAv(3.6)}<div class="rb"><b class="${I.dmUnread ? 'unr' : ''}">${IGU}</b><span class="${I.dmUnread ? 'unr' : ''}">${I.dmUnread ? (I.dmUnread > 1 ? `새 메시지 ${I.dmUnread}개` : esc(last.text)) : (last.from === 'me' ? '회원님: ' : '') + esc(last.text)} · ${esc(last.ago || '지금')}</span></div>${I.dmUnread ? '<i class="bdot"></i>' : '<svg class="igic dim" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2v8l-4-2"/></svg>'}</div>` : '<p style="text-align:center;color:#888;padding:3em 0;font-size:.88em">메시지가 없어요</p>'}</div>`;
     v.querySelector('.back').onclick = feed; const g = v.querySelector('#g'); if (g) g.onclick = room;
   };
   const room = () => {
     I.dmUnread = 0; S.notifs = S.notifs.filter(n => n.chat !== 'gumiDm'); refreshBadges(); S.openChat = 'gumiDm';
-    v.innerHTML = `${topBar('구미bear<small style="display:block;font-size:.7em;color:#888;font-weight:400">m9u9u9</small>', ' ', '')}<div class="scroll igroom" id="msgScroll"><div class="msgs" id="msgs"></div></div><div class="igroom"><div class="inbar"><input id="inp" placeholder="메시지 보내기…"><button class="send">보내기</button></div></div>`;
+    v.innerHTML = `<div class="igdmhd room"><button class="back">${ICON.back}</button>${igAv(2.1)}<div class="who"><b>${IGU}</b><span>${IGU}</span></div><svg class="igic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><svg class="igic" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2v8l-4-2"/></svg></div>
+    <div class="scroll" id="msgScroll"><div class="igmsgs" id="msgs"></div></div>
+    <div class="iginbar"><span class="igcam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z" fill="#fff"/><circle cx="12" cy="13" r="3.2" fill="#3797f0"/></svg></span><input id="inp" placeholder="메시지 보내기..." enterkeyhint="send"><span class="igtools"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5-9 9"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/></svg></span><button class="igsend hide">보내기</button></div>`;
     v.querySelector('.back').onclick = inbox;
     const box = v.querySelector('#msgs');
-    const paint = () => { box.innerHTML = ''; I.dm.forEach((m, i) => box.appendChild(h(`<div class="mline ${m.from === 'me' ? 'mine' : ''} ${I.dm[i - 1] && I.dm[i - 1].from === m.from ? '' : 'newgrp'}"><div class="mcol"><div class="bwrap"><div class="bub">${esc(m.text)}</div></div></div></div>`))); scrollEnd(); };
+    const paint = () => {
+      box.innerHTML = `<div class="igprof">${igAv(5.5)}<b>${IGU}</b><span>${IGU} · Instagram</span><button>프로필 보기</button></div><div class="igtime">${esc(I.dm[0] ? I.dm[0].time : '')}</div>`;
+      I.dm.forEach((m, i) => {
+        const nx = I.dm[i + 1], pv = I.dm[i - 1];
+        const lastOfGrp = !nx || nx.from !== m.from, firstOfGrp = !pv || pv.from !== m.from;
+        if (m.from === 'me') box.appendChild(h(`<div class="igr ${firstOfGrp ? 'gap' : ''}"><div class="igb">${esc(m.text)}</div></div>`));
+        else box.appendChild(h(`<div class="igl ${firstOfGrp ? 'gap' : ''}">${lastOfGrp ? igAv(1.75) : '<div class="igav hid" style="width:1.75em;height:1.75em"></div>'}<div class="igb">${esc(m.text)}</div></div>`));
+      });
+      const lm = I.dm[I.dm.length - 1]; if (lm && lm.from === 'me' && lm.seen) box.appendChild(h('<div class="igseen">읽음</div>'));
+      scrollEnd();
+    };
     paint(); S.igPaint = paint;
-    const inp = v.querySelector('#inp'); const send = () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; I.dm.push({ from: 'me', text: t }); paint(); const r = DATA.insta.gumiReplies[Math.min(I.gumiIdx++, DATA.insta.gumiReplies.length - 1)]; setTimeout(() => receiveDm(r), 1400); };
-    v.querySelector('.send').onclick = send; inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+    const inp = v.querySelector('#inp'), tools = v.querySelector('.igtools'), sbtn = v.querySelector('.igsend');
+    inp.addEventListener('input', () => { const t = !!inp.value.trim(); tools.classList.toggle('hide', t); sbtn.classList.toggle('hide', !t); });
+    const send = () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; tools.classList.remove('hide'); sbtn.classList.add('hide'); const m = { from: 'me', text: t, time: fmt(nowMin()) }; I.dm.push(m); paint(); const r = DATA.insta.gumiReplies[Math.min(I.gumiIdx++, DATA.insta.gumiReplies.length - 1)]; setTimeout(() => { m.seen = true; paint(); }, 700); setTimeout(() => receiveDm(r), 1600); };
+    sbtn.onclick = send; inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
   };
   const compose = () => {
     const el = h(`<div class="layer composer">${topBar('새 게시물', '취소', '')}<div class="cimg" id="ci" style="background-image:url(${IMG.post1})"><div class="dots2"><i class="on"></i><i></i></div></div><textarea id="cap">${esc(DATA.insta.caption)}</textarea><div class="postbtn" id="share" style="animation:none">공유</div></div>`);
@@ -1061,10 +1082,10 @@ APPS.insta = (v, arg) => {
   if (arg === 'gumiDm') { inbox(); room(); } else feed();
 };
 function receiveDm(text) {
-  const I = S.insta; I.dm.push({ from: 'gumi', text });
+  const I = S.insta; I.dm.push({ from: 'gumi', text, time: fmt(nowMin()) });
   if (S.app === 'insta' && S.openChat === 'gumiDm' && S.igPaint) { S.igPaint(); return; }
   I.dmUnread++; refreshBadges();
-  notify({ app: 'insta', chat: 'gumiDm', title: 'm9u9u9', body: text });
+  notify({ app: 'insta', chat: 'gumiDm', title: 'Instagram', body: `m9u9u9: ${text}` });
 }
 
 /* 처음 안내 */
