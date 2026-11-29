@@ -535,6 +535,15 @@ input,textarea{font:inherit;color:inherit}
 .nchk.done i{background:var(--ny);border-color:var(--ny)}.nchk i svg{width:80%;height:80%}
 .nchk.done span{color:#8e8e93}
 .defpf{background:#c9d1d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7' fill='%23fff'/%3E%3Cpath d='M6 38c1-8 7-12 14-12s13 4 14 12z' fill='%23fff'/%3E%3C/svg%3E") center/80% no-repeat!important}
+.kset{background:#1c1c1e;margin:.4em var(--gap);border-radius:.9em;overflow:hidden}
+.ksrow{display:flex;align-items:center;justify-content:space-between;padding:.85em 1em;cursor:pointer;font-size:.92em;position:relative}
+.ksrow+.ksrow::before{content:"";position:absolute;top:0;left:1em;right:0;border-top:.5px solid #38383a}
+.ksrow i{font-style:normal;color:#8e8e93}
+.ksnote{padding:1.2em 1em;color:#8e8e93;font-size:.85em;text-align:center;line-height:1.6}
+.ksbtn{border:1px solid #555;border-radius:.5em;padding:.25em .8em;font-size:.85em;flex:none}
+.tg{width:2.9em;height:1.75em;border-radius:1em;background:#39393d;position:relative;flex:none;transition:background .2s}
+.tg b{position:absolute;top:.12em;left:.12em;width:1.5em;height:1.5em;border-radius:50%;background:#fff;transition:transform .2s}
+.tg.on{background:#34c759}.tg.on b{transform:translateX(1.15em)}
 @media (max-width:520px){
   body{padding:0;gap:0;justify-content:flex-start;background:#000}
   .label,.under{display:none}

@@ -235,7 +235,7 @@ function unlock() {
   S.unlocked = true; homebar.classList.remove('hide');
   renderHome(); show('home');
   guideEl.textContent = '';
-  if (S.phase === 1 && !S.p1Started) { startPhase1(); T(() => { if (!S.insta.story && S.app !== 'insta') { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); vibrate(250); } }, 1500); }
+  if (S.phase === 1 && !S.p1Started && !S.hintShown) { S.hintShown = true; const remind = () => { if (!S.insta.story && S.app !== 'insta' && S.unlocked) { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); vibrate(250); } }; setInterval(remind, 90000); T(() => { if (!S.insta.story && S.app !== 'insta') { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); vibrate(250); } }, 1500); }
   if (S.phase === 2 && S.story.lastSent && !S.story.lastRead) { /* 창밖 카톡 확인 후 */ }
   if (S.phase === 2 && S.story.lastSent && !S.story.postReady) preparePost();
 }
@@ -337,19 +337,58 @@ APPS.kakao = (v, chatId) => {
   const list = Object.values(S.chats).filter(c => !c.blocked);
   list.sort((a, b) => (b.lastOrder || 0) - (a.lastOrder || 0));
   const blocked = Object.values(S.chats).filter(c => c.blocked);
-  v.innerHTML = `${topBar('채팅', '', '')}<div class="scroll kklist">${list.map(c => {
+  v.innerHTML = `${topBar('채팅', '', '<svg viewBox="0 0 24 24" style="width:1.35em;height:1.35em;fill:none;stroke:#fff;stroke-width:1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>')}<div class="scroll kklist">${list.map(c => {
     const last = [...c.msgs].reverse().find(m => m.k === 'msg'); const pv = last ? (last.type === 'img' ? '사진' : last.type === 'loc' ? '위치' : last.del ? '삭제된 메시지입니다.' : last.text) : '';
     return `<div class="row" data-c="${c.id}"><div class="av ${c.pf ? '' : 'defpf'}" style="${c.pf ? `background-image:url(${c.pf})` : ''}"></div><div class="rb"><div class="rt"><b>${esc(c.name)}</b><span>${last ? esc(last.time) : ''}</span></div><div class="rp">${esc(pv)}</div></div>${c.unread ? `<span class="ub">${c.unread}</span>` : ''}</div>`;
   }).join('')}${blocked.map(c => { const last = [...c.msgs].reverse().find(m => m.k === 'msg'); return `<div class="row" data-c="${c.id}"><div class="av defpf"></div><div class="rb"><div class="rt"><b>(차단한 사용자)</b><span>${last ? esc(last.time) : ''}</span></div><div class="rp">${last ? esc(last.text) : ''}</div></div></div>`; }).join('')}</div>`;
   v.querySelectorAll('[data-c]').forEach(r => r.onclick = () => openRoom(v, r.dataset.c));
+  v.querySelector('.act').onclick = () => kakaoSettings(v);
 };
+
+/* 카톡 설정 */
+const KSET = { '알림': [['새 메시지 알림', 1], ['알림음', 1], ['진동', 1], ['미리보기', 1], ['방해금지 시간대', 0]], '화면': [['다크 모드', 1], ['글자 크게', 0], ['채팅방 배경 기본', 1]], '개인/보안': [['화면 잠금', 0], ['기기 연결 알림', 1], ['로그인 알림', 1]], '채팅': [['입력 중 표시', 1], ['사진 자동 저장', 0], ['동영상 자동 재생', 1]], '통화': [['보이스톡 수신', 1], ['통화 연결음', 1]] };
+function kakaoSettings(v) {
+  const main = () => {
+    v.className = 'layer appv kk';
+    const items = [['공지사항', 'info'], ['알림', 'g'], ['화면', 'g'], ['테마', 'theme'], ['개인/보안', 'g'], ['친구', 'friend'], ['채팅', 'g'], ['통화', 'g'], ['실험실', 'info'], ['버전 정보', 'ver']];
+    v.innerHTML = `${topBar('설정', ' ', '')}<div class="scroll"><div class="kset">${items.map(([t, k]) => `<div class="ksrow" data-k="${k}" data-t="${t}"><span>${t}</span><i>›</i></div>`).join('')}</div></div>`;
+    v.querySelector('.back').onclick = () => APPS.kakao(v);
+    v.querySelectorAll('.ksrow').forEach(r => r.onclick = () => {
+      const k = r.dataset.k, t = r.dataset.t;
+      if (k === 'g') group(t); else if (k === 'friend') friend(); else if (k === 'ver') sub('버전 정보', '<div class="ksnote">현재 버전 11.9.0<br>최신 버전입니다.</div>');
+      else if (k === 'theme') sub('테마', '<div class="ksrow"><span>기본 테마</span><i style="color:#fee500">✓</i></div><div class="ksrow"><span>다크 테마</span><i></i></div>');
+      else sub(t, `<div class="ksnote">새로운 ${t}이(가) 없습니다.</div>`);
+    });
+  };
+  const sub = (title, html, back = main) => { v.innerHTML = `${topBar(esc(title), ' ', '')}<div class="scroll"><div class="kset">${html}</div></div>`; v.querySelector('.back').onclick = back; };
+  const group = t => {
+    sub(t, KSET[t].map((x, i) => `<div class="ksrow"><span>${x[0]}</span><button class="tg ${x[1] ? 'on' : ''}" data-i="${i}"><b></b></button></div>`).join(''));
+    v.querySelectorAll('.tg').forEach(b => b.onclick = () => { const it = KSET[t][+b.dataset.i]; it[1] = it[1] ? 0 : 1; b.classList.toggle('on', !!it[1]); });
+  };
+  const friend = () => {
+    sub('친구', `<div class="ksrow"><span>자동 친구 추가</span><button class="tg on" id="af"><b></b></button></div><div class="ksrow" data-f="hide"><span>숨김친구 관리</span><i>›</i></div><div class="ksrow" data-f="block"><span>차단친구 관리</span><i>›</i></div><div class="ksrow"><span>친구 이름 동기화</span><i>›</i></div>`);
+    v.querySelector('#af').onclick = e => e.currentTarget.classList.toggle('on');
+    v.querySelector('[data-f=hide]').onclick = () => sub('숨김친구 관리', '<div class="ksnote">숨김친구가 없습니다.</div>', friend);
+    v.querySelector('[data-f=block]').onclick = blocked;
+  };
+  const blocked = () => {
+    const c = S.chats.wy;
+    sub('차단친구 관리', c.blocked ? `<div class="ksnote" style="text-align:left;padding-bottom:.3em">차단한 친구 1</div><div class="ksrow"><div class="av defpf" style="width:2.6em;height:2.6em;border-radius:38%;flex:none"></div><span style="flex:1;margin-left:.7em">${esc(DATA.wyName)}</span><button class="ksbtn" id="mng">관리</button></div>` : '<div class="ksnote">차단한 친구가 없습니다.</div>', friend);
+    const m = v.querySelector('#mng');
+    if (m) m.onclick = () => {
+      if (S.wy.chosenDy) { toast('지금은 차단을 해제할 수 없어요'); return; }
+      alertBox({ title: `${DATA.wyName}님을 차단 해제할까요?`, text: '차단을 해제하면 메시지를 주고받을 수 있어요.', ok: '차단 해제', onOk: () => { unblockWy(v); } });
+    };
+  };
+  main();
+}
 
 function openRoom(v, id) {
   const c = S.chats[id]; S.openChat = id; S.view = 'room';
   v.className = 'layer appv room' + (c.blocked ? ' blocked' : '');
   const pf = c.blocked ? null : (id === 'wy' && !c.blocked ? IMG.wyProfile : c.pf);
   v.innerHTML = `${topBar(esc(c.blocked ? '(차단한 사용자)' : c.name), ' ', id === 'dy' ? ICON.phone.replace('<svg', '<svg style="width:1.3em;height:1.3em;fill:#111"') : '')}
-   ${c.blocked ? `<div class="blockbar"><span>차단한 사용자입니다. 메시지를 보낼 수 없어요.</span>${S.wy.chosenDy ? '' : '<button id="unblk">차단 해제</button>'}</div>` : ''}
+   ${c.blocked ? `<div class="blockbar"><span>차단한 사용자입니다. 메시지를 보낼 수 없어요.</span></div>` : ''}
    <div class="scroll" id="msgScroll"><div class="msgs" id="msgs"></div></div>
    <div class="plusmenu hide" id="plusMenu"><button data-p="album"><i style="background:#6cc070">▦</i>앨범</button><button data-p="cam"><i style="background:#5aa0e6">◉</i>카메라</button><button data-p="loc"><i style="background:#3cb3a0">⌖</i>위치</button></div>
    <div class="inbar ${c.blocked ? 'locked' : ''}" id="inbar"><button class="plus" id="plusBtn">+</button><input id="inp" placeholder="${c.blocked ? '차단한 사용자입니다' : '메시지 입력'}" ${c.blocked ? 'disabled' : ''} enterkeyhint="send"><button class="send" id="sendBtn">전송</button></div>`;
@@ -545,7 +584,7 @@ function onUserToDy(text) {
 let wyQueue = Promise.resolve();
 async function unblockWy(v) {
   const c = S.chats.wy; c.blocked = false; c.everUnblocked = true; S.wy.blocked = false; c.pf = IMG.wyProfile;
-  S.wyFade = true; openRoom(v, 'wy'); S.wyFade = false; c.msgs.forEach(m => m.afterUnblock = true);
+  S.wyFade = true; v.className = 'layer appv'; openRoom(v, 'wy'); S.wyFade = false; c.msgs.forEach(m => m.afterUnblock = true);
   toast('차단을 해제했어요');
   await wait(1500);
   wyQueue = wyQueue.then(() => addIncoming('wy', sp(DATA.wyUnblock), { fast: true }));
@@ -1062,6 +1101,7 @@ APPS.insta = (v, arg) => {
     el.querySelector('.share').onclick = async () => {
       el.querySelector('.share').textContent = '게시 중…'; await wait(1000); el.remove();
       I.story = true; feed(); toast('스토리를 공유했어요');
+      if (S.phase === 1 && !S.p1Started) { startPhase1(); T(() => { dyQueue = dyQueue.then(() => addIncoming('dy', sp(DATA.p1.storyReact))); }, 5500); }
       T(() => receiveDm(S.phase === 2 ? DATA.insta.storyDm2 : DATA.insta.storyDm1), 3000);
     };
   };
