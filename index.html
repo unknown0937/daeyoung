@@ -1062,6 +1062,11 @@ input,textarea{font:inherit;color:inherit}
 .tg{width:2.9em;height:1.75em;border-radius:1em;background:#39393d;position:relative;flex:none;transition:background .2s}
 .tg b{position:absolute;top:.12em;left:.12em;width:1.5em;height:1.5em;border-radius:50%;background:#fff;transition:transform .2s}
 .tg.on{background:#34c759}.tg.on b{transform:translateX(1.15em)}
+.post p.trans{color:#a8a8a8;font-size:.75em;cursor:pointer;padding-top:0}
+.txtstory{background:linear-gradient(160deg,#3a3f5c,#1d2033)!important;display:flex;align-items:center;justify-content:center}
+.txtstory p{font-size:1.5em;font-weight:700;text-align:center;padding:0 1em}
+.sthd{position:absolute;top:1.3em;left:.8em;display:flex;align-items:center;gap:.5em;font-size:.82em}.sthd span{color:#ddd}
+.streply{flex:1;border:1px solid #fff8;border-radius:2em;padding:.55em 1em;font-size:.85em;color:#ddd}
 @media (max-width:520px){
   body{padding:0;gap:0;justify-content:flex-start;background:#000}
   .label,.under{display:none}
@@ -2154,16 +2159,18 @@ APPS.insta = (v, arg) => {
   const feed = () => {
     S.openChat = null;
     const me = `<div class="st" id="myst"><div class="ring2 ${I.story ? '' : 'none'}"><div style="background-image:url(${IMG.wallpaper})">${I.story ? '' : '<span class="plus">+</span>'}</div></div>내 스토리</div>`;
-    const others = [['sakuyaaaa._', 0], ['m9u9u9', 0], ['sion', 1], ['rYo._.', 1], ['on1y.on3', 0]].map(o => `<div class="st"><div class="ring2 ${o[1] ? 'seen' : ''}"><div style="${({ 'sakuyaaaa._': IMG.sakuyaProfile, sion: IMG.sionProfile })[o[0]] ? `background-image:url(${({ 'sakuyaaaa._': IMG.sakuyaProfile, sion: IMG.sionProfile })[o[0]]})` : `background:hsl(${o[0].length * 47 % 360} 30% 35%)`}"></div></div>${esc(o[0])}</div>`).join('');
+    const others = [['미지', 0, 'miji'], ['sakuyaaaa._', 0], ['m9u9u9', 0], ['sion', 1], ['rYo._.', 1], ['on1y.on3', 0]].map(o => `<div class="st" ${o[2] ? `data-s="${o[2]}"` : ''}><div class="ring2 ${o[1] || (o[2] && I.seenMiji) ? 'seen' : ''}"><div style="${({ 'sakuyaaaa._': IMG.sakuyaProfile, sion: IMG.sionProfile })[o[0]] ? `background-image:url(${({ 'sakuyaaaa._': IMG.sakuyaProfile, sion: IMG.sionProfile })[o[0]]})` : `background:hsl(${o[0].length * 47 % 360} 30% 35%)`}"></div></div>${esc(o[0])}</div>`).join('');
     const postHtml = I.posted ? postCard() : '';
     v.innerHTML = `<div class="ighd"><b>Instagram</b><div class="acts"><button id="heartB"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></button><button id="dmB"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7z"/><path d="m10 13 4-4"/></svg>${I.dmUnread ? `<span class="badge" style="top:-.5em;right:-.6em">${I.dmUnread}</span>` : ''}</button></div></div>
     <div class="scroll"><div class="stories">${me}${others}</div>
     ${S.story.postReady && !I.posted ? '<div class="postbtn" id="postB">＋ 게시물 올리기</div>' : ''}
     ${postHtml}
-    <div class="post"><div class="ph"><i style="background-image:url(${IMG.sakuyaProfile})"></i>sakuyaaaa._</div><div class="pimg" style="background-image:url(${IMG.sakuyaPost})"></div><div class="pacts"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b>좋아요 812개</b></p><p><b>sakuyaaaa._</b> 오사카 첫날🌙</p></div>
+    <div class="post"><div class="ph"><i style="background-image:url(${IMG.sakuyaProfile})"></i>sakuyaaaa._</div><div class="pimg" style="background-image:url(${IMG.sakuyaPost})"></div><div class="pacts"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b>좋아요 812개</b></p><p><b>sakuyaaaa._</b> <span id="skCap">大阪初日🌙</span></p><p class="trans" id="skTr">번역 보기</p></div>
     </div>${igTabs('home')}`;
     bindTabs();
     v.querySelector('#myst').onclick = () => I.story ? viewStory() : storyCompose();
+    v.querySelectorAll('[data-s=miji]').forEach(e => e.onclick = textStory);
+    const tr = v.querySelector('#skTr'); if (tr) tr.onclick = () => { const on = tr.dataset.on === '1'; tr.dataset.on = on ? '0' : '1'; v.querySelector('#skCap').textContent = on ? '大阪初日🌙' : '오사카 첫날🌙'; tr.textContent = on ? '번역 보기' : '원문 보기'; };
     v.querySelector('#dmB').onclick = inbox;
     v.querySelector('#heartB').onclick = () => toast('새로운 활동이 없어요');
     const pb = v.querySelector('#postB'); if (pb) pb.onclick = compose;
@@ -2193,6 +2200,13 @@ APPS.insta = (v, arg) => {
       if (S.phase === 1 && !S.p1Started) { startPhase1(); T(() => { dyQueue = dyQueue.then(() => addIncoming('dy', sp(DATA.p1.storyReact))); }, 5500); }
       T(() => receiveDm(S.phase === 2 ? DATA.insta.storyDm2 : DATA.insta.storyDm1), 3000);
     };
+  };
+  const textStory = () => {
+    const el = h(`<div class="layer storyview"><div class="simg txtstory"><div class="prog"><i></i></div><div class="sthd"><i class="igav" style="width:2em;height:2em"></i><b>미지</b><span>2시간</span></div><p>아 배고프다</p></div><button class="x">✕</button><div class="sbar"><div class="streply">메시지 보내기</div><span style="font-size:1.3em">♡</span></div></div>`);
+    v.appendChild(el); const pr = el.querySelector('.prog'); requestAnimationFrame(() => pr.classList.add('run'));
+    I.seenMiji = true;
+    const close = () => { clearTimeout(t); el.remove(); feed(); };
+    const t = setTimeout(close, 5100); el.querySelector('.x').onclick = close;
   };
   const viewStory = () => {
     const el = h(`<div class="layer storyview"><div class="simg" style="background-image:url(${IMG.story})"><div class="prog"><i></i></div></div><button class="x">✕</button><div class="sbar"><span style="font-size:.8em;color:#aaa">활동 ${S.insta.dm.length ? 2 : 1}명</span><span></span></div></div>`);
