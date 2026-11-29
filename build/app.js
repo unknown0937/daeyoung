@@ -111,7 +111,7 @@ function initData() {
   K('dy', DATA.dyName, IMG.dyProfile, DATA.p1.dyChat);
   K('sakuya', '사쿠야', null, DATA.sakuya);
   K('sion', '시온', null, DATA.sion);
-  K('gumi', '구미bear', null, DATA.gumi);
+  K('gumi', '구미bear', IMG.gumiProfile, DATA.gumi);
   K('wy', DATA.wyName, null, DATA.wyBlocked, { blocked: true });
   S.sms.mom = { id: 'mom', name: '엄마', msgs: mkMsgs(DATA.mom, 'mom'), unread: 0 };
   S.sms.dad = { id: 'dad', name: '아빠', msgs: mkMsgs(DATA.dad, 'dad'), unread: 0 };
@@ -425,8 +425,8 @@ async function addIncoming(id, lines, opt = {}) {
   for (const raw of lines) {
     const viewing = S.app === 'kakao' && S.openChat === id && S.unlocked;
     let typ = null;
-    if (!opt.noTyping && viewing) { typ = showTyping(id); await wait(opt.fast ? rnd(350, 700) : rnd(600, 1200)); typ && typ.remove(); }
-    else await wait(opt.fast ? rnd(350, 700) : rnd(500, 900));
+    if (!opt.noTyping && viewing) { typ = showTyping(id); await wait(opt.fast ? rnd(1600, 2400) : rnd(2000, 3000)); typ && typ.remove(); }
+    else await wait(opt.fast ? rnd(1600, 2400) : rnd(2000, 3000));
     const m = { k: 'msg', from: id, time: fmt(nowMin()) };
     if (raw.startsWith('@')) { m.type = 'img'; m.img = raw.slice(1) === 'selfie' ? 'selfie' : raw.slice(1); m.text = '사진'; }
     else m.text = raw;
@@ -889,12 +889,14 @@ APPS.gallery = (v) => {
 /* ═════════════ 메모 ═════════════ */
 APPS.memo = (v) => {
   const list = () => {
-    v.innerHTML = `${topBar('', '', '')}<div class="big">메모</div><div class="scroll">${DATA.memos.map((m, i) => `<div class="memo" data-i="${i}"><b>${esc(m.title)}</b><span>${esc(m.date)}  ${esc(m.body ? m.body.split('\n')[0] : m.check.map(c => c[1]).join(', '))}</span></div>`).join('')}</div>`;
+    const card = (m, i) => `<div class="memo" data-i="${i}"><b>${esc(m.title)}</b><span>${esc(m.date)}  ${esc(m.body ? (m.body.split('\n').slice(m.shared ? 1 : 0).join(' ') || m.body) : m.check.map(c => c[1]).join(', '))}</span>${m.shared ? `<em class="shr"><i class="shav" style="background-image:url(${IMG.dyProfile})"></i>${esc(m.by)}님과 공유됨</em>` : ''}</div>`;
+    const sh = DATA.memos.map((m, i) => [m, i]).filter(x => x[0].shared), mine = DATA.memos.map((m, i) => [m, i]).filter(x => !x[0].shared);
+    v.innerHTML = `${topBar('', '', '')}<div class="big">메모</div><div class="scroll">${sh.length ? `<div class="msec">공유됨</div>${sh.map(x => card(...x)).join('')}` : ''}<div class="msec">나의 메모</div>${mine.map(x => card(...x)).join('')}</div>`;
     v.querySelectorAll('[data-i]').forEach(e => e.onclick = () => body(+e.dataset.i));
   };
   const body = i => {
     const m = DATA.memos[i];
-    v.innerHTML = `${topBar('', '메모', '')}<div class="scroll"><div class="memobody"><div style="font-size:1.4em;font-weight:800;margin-bottom:.2em">${esc(m.title)}</div><div style="font-size:.78em;color:var(--ink2);margin-bottom:.8em">${esc(m.date)}</div>${m.check ? m.check.map((c, k) => `<div class="chk ${c[0] ? 'done' : ''}" data-k="${k}"><i class="${c[0] ? 'on' : ''}">${c[0] ? '✓' : ''}</i><span>${esc(c[1])}</span></div>`).join('') : esc(m.body)}</div></div>`;
+    v.innerHTML = `${topBar('', '메모', '')}<div class="scroll"><div class="memobody"><div style="font-size:1.4em;font-weight:800;margin-bottom:.2em">${esc(m.title)}</div><div style="font-size:.78em;color:var(--ink2);margin-bottom:.8em">${esc(m.date)}${m.shared ? ` · <span style="color:#e6b800">${esc(m.by)}님이 편집함</span>` : ''}</div>${m.shared ? `<div class="shbody">${esc(m.body)}</div>` : m.check ? m.check.map((c, k) => `<div class="chk ${c[0] ? 'done' : ''}" data-k="${k}"><i class="${c[0] ? 'on' : ''}">${c[0] ? '✓' : ''}</i><span>${esc(c[1])}</span></div>`).join('') : esc(m.body)}</div></div>`;
     v.querySelector('.back').onclick = list;
     v.querySelectorAll('.chk').forEach(c => c.onclick = () => { const it = m.check[+c.dataset.k]; it[0] = it[0] ? 0 : 1; body(i); });
   };
@@ -998,19 +1000,33 @@ APPS.insta = (v, arg) => {
   const feed = () => {
     S.openChat = null;
     const me = `<div class="st" id="myst"><div class="ring2 ${I.story ? '' : 'none'}"><div style="background-image:url(${IMG.wallpaper})">${I.story ? '' : '<span class="plus">+</span>'}</div></div>내 스토리</div>`;
-    const others = [['sakuyaaaa._', 0], ['m9u9u9', 0], ['sion', 1], ['rYo._.', 1], ['only.on3', 0]].map(o => `<div class="st"><div class="ring2 ${o[1] ? 'seen' : ''}"><div style="background:hsl(${o[0].length * 47 % 360} 30% 35%)"></div></div>${esc(o[0])}</div>`).join('');
+    const others = [['sakuyaaaa._', 0], ['m9u9u9', 0], ['sion', 1], ['rYo._.', 1], ['on1y.on3', 0]].map(o => `<div class="st"><div class="ring2 ${o[1] ? 'seen' : ''}"><div style="background:hsl(${o[0].length * 47 % 360} 30% 35%)"></div></div>${esc(o[0])}</div>`).join('');
     const postHtml = I.posted ? postCard() : '';
     v.innerHTML = `<div class="ighd"><b>Instagram</b><div class="acts"><button id="heartB"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></button><button id="dmB"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7z"/><path d="m10 13 4-4"/></svg>${I.dmUnread ? `<span class="badge" style="top:-.5em;right:-.6em">${I.dmUnread}</span>` : ''}</button></div></div>
     <div class="scroll"><div class="stories">${me}${others}</div>
     ${S.story.postReady && !I.posted ? '<div class="postbtn" id="postB">＋ 게시물 올리기</div>' : ''}
     ${postHtml}
     <div class="post"><div class="ph"><i style="background:hsl(200 30% 35%)"></i>sakuyaaaa._</div><div class="pimg" style="background:linear-gradient(135deg,#2b2f3a,#11131a);display:flex;align-items:center;justify-content:center;color:#777;font-size:.85em">📷</div><div class="pacts"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b>좋아요 812개</b></p><p><b>sakuyaaaa._</b> 오사카 첫날🌙</p></div>
-    </div>`;
+    </div>${igTabs('home')}`;
+    bindTabs();
     v.querySelector('#myst').onclick = () => I.story ? viewStory() : storyCompose();
     v.querySelector('#dmB').onclick = inbox;
     v.querySelector('#heartB').onclick = () => toast('새로운 활동이 없어요');
     const pb = v.querySelector('#postB'); if (pb) pb.onclick = compose;
     bindPost();
+  };
+  const igTabs = (on) => `<div class="igtabs"><button data-t="home" class="${on === 'home' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg></button><button><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg></button><button data-t="dm"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7z"/><path d="m10 13 4-4"/></svg></button><button data-t="me" class="me ${on === 'me' ? 'on' : ''}"><i style="background-image:url(${IMG.wallpaper})"></i></button></div>`;
+  const bindTabs = () => v.querySelectorAll('.igtabs [data-t]').forEach(b => b.onclick = () => ({ home: feed, me: profile, dm: inbox })[b.dataset.t]());
+  const profile = () => {
+    const D = DATA.insta; const grid = (I.posted ? ['post1'] : []).concat(D.grid); const off = I.posted ? 1 : 0;
+    v.innerHTML = `<div class="scroll"><div class="pfhd"><b>${esc(D.me)}</b> <span>⌄</span></div>
+    <div class="pftop"><div class="pfav"><div style="background-image:url(${IMG.wallpaper})"></div></div><div class="pfr"><div class="pfname">${esc(D.name)} <span>${esc(D.pronoun)}</span></div><div class="pfstats"><div><b>${esc(D.stats[0])}</b>게시물</div><div><b>${esc(D.stats[1])}</b>팔로워</div><div><b>${esc(D.stats[2])}</b>팔로잉</div></div></div></div>
+    <div class="pfbio">${esc(D.bio)}</div>
+    <div class="pfbtns"><button>프로필 편집</button><button>프로필 공유</button></div>
+    <div class="pfhl">${D.highlights.map((t, i) => `<div><i style="background:${['#3a2a2a', '#1f2a3a', '#2a2a2a', '#3a2f22', '#25222e', '#f2f2f2'][i % 6]}">${i === 5 ? '<b style="color:#111;font-size:.75em">F20505</b>' : ''}</i><span>${esc(t)}</span></div>`).join('')}</div>
+    <div class="pftabs"><span class="on"><svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="11" r="3"/><path d="M7 20a5 5 0 0 1 10 0"/></svg></span></div>
+    <div class="pfgrid">${grid.map((k, i) => `<div style="background-image:url(${IMG[k]})">${i >= off && i < D.pinned + off ? '<span class="pin2"><svg viewBox="0 0 24 24"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" fill="#fff"/></svg></span>' : ''}</div>`).join('')}</div></div>${igTabs('me')}`;
+    bindTabs();
   };
   const postCard = () => `<div class="post" id="myPost"><div class="ph"><i style="background-image:url(${IMG.wallpaper})"></i>${esc(DATA.insta.me)}</div><div class="pimg" id="pimg" style="background-image:url(${IMG.post1})"><div class="dots2"><i class="on"></i><i></i></div></div><div class="pacts"><span class="liked"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b id="likes">좋아요 ${I.likes || 1}개</b></p><p><b>${esc(DATA.insta.me)}</b> ${esc(DATA.insta.caption)}</p><div id="cmts">${I.comments.map(c => `<p class="cmt"><b>${esc(c[0])}</b> ${esc(c[1])}</p>`).join('')}</div></div>`;
   const bindPost = () => { const pi = v.querySelector('#pimg'); if (!pi) return; let k = 0; pi.onclick = () => { k = 1 - k; pi.style.backgroundImage = `url(${k ? IMG.post2 : IMG.post1})`; pi.querySelectorAll('.dots2 i').forEach((d, j) => d.classList.toggle('on', j === k)); }; };
@@ -1040,11 +1056,11 @@ APPS.insta = (v, arg) => {
     v.querySelector('.back').onclick = feed; const g = v.querySelector('#g'); if (g) g.onclick = room;
   };
   const room = () => {
-    I.dmUnread = 0; S.notifs = S.notifs.filter(n => n.chat !== 'gumiDm'); refreshBadges(); S.openChat = 'gumiDm';
-    v.innerHTML = `<div class="igdmhd room"><button class="back">${ICON.back}</button>${igAv(2.1)}<div class="who"><b>${IGU}</b><span>${IGU}</span></div><svg class="igic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><svg class="igic" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2v8l-4-2"/></svg></div>
+    I.dmUnread = 0; S.notifs = S.notifs.filter(n => n.chat !== 'gumiDm'); refreshBadges(); S.openChat = 'gumiDm'; v.classList.add('dmth');
+    v.innerHTML = `<div class="igdmhd room"><button class="back">${ICON.back}</button>${igAv(2.1)}<div class="who"><b>${IGU}</b><span>${IGU}님의 최근 활동: 1시간 전</span></div><svg class="igic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><svg class="igic" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2v8l-4-2"/></svg></div>
     <div class="scroll" id="msgScroll"><div class="igmsgs" id="msgs"></div></div>
-    <div class="iginbar"><span class="igcam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z" fill="#fff"/><circle cx="12" cy="13" r="3.2" fill="#3797f0"/></svg></span><input id="inp" placeholder="메시지 보내기..." enterkeyhint="send"><span class="igtools"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5-9 9"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/></svg></span><button class="igsend hide">보내기</button></div>`;
-    v.querySelector('.back').onclick = inbox;
+    <div class="iginbar"><span class="igcam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z" fill="#fff"/><circle cx="12" cy="13" r="3.2" fill="#3797f0"/></svg></span><input id="inp" placeholder="메시지 보내기..." enterkeyhint="send"><span class="igtools"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5-9 9"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><button class="igsend hide">보내기</button></div>`;
+    v.querySelector('.back').onclick = () => { v.classList.remove('dmth'); inbox(); };
     const box = v.querySelector('#msgs');
     const paint = () => {
       box.innerHTML = `<div class="igprof">${igAv(5.5)}<b>${IGU}</b><span>${IGU} · Instagram</span><button>프로필 보기</button></div><div class="igtime">${esc(I.dm[0] ? I.dm[0].time : '')}</div>`;
@@ -1054,7 +1070,7 @@ APPS.insta = (v, arg) => {
         if (m.from === 'me') box.appendChild(h(`<div class="igr ${firstOfGrp ? 'gap' : ''}"><div class="igb">${esc(m.text)}</div></div>`));
         else box.appendChild(h(`<div class="igl ${firstOfGrp ? 'gap' : ''}">${lastOfGrp ? igAv(1.75) : '<div class="igav hid" style="width:1.75em;height:1.75em"></div>'}<div class="igb">${esc(m.text)}</div></div>`));
       });
-      const lm = I.dm[I.dm.length - 1]; if (lm && lm.from === 'me' && lm.seen) box.appendChild(h('<div class="igseen">읽음</div>'));
+      const lm = I.dm[I.dm.length - 1]; if (lm && lm.from === 'me' && lm.seen) box.appendChild(h('<div class="igav igseen2"></div>'));
       scrollEnd();
     };
     paint(); S.igPaint = paint;

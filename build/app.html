@@ -467,6 +467,46 @@ input,textarea{font:inherit;color:inherit}
 .iginbar input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:.9em}
 .igtools{display:flex;gap:.7em}.igtools svg{width:1.35em;height:1.35em;fill:none;stroke:#fff;stroke-width:1.7}
 .igsend{color:#3797f0;font-weight:700;font-size:.9em;padding:0 .4em}
+.msec{padding:.6em var(--gap) .4em;font-size:.8em;color:var(--ink2);font-weight:700}
+.memo .shr{display:flex;align-items:center;gap:.35em;font-style:normal;font-size:.72em;color:#e6b800;margin-top:.35em}
+.shav{width:1.3em;height:1.3em;border-radius:50%;background:center/cover;display:inline-block}
+.shbody{background:rgba(230,184,0,.13);border-left:.2em solid #e6b800;padding:.4em .7em;border-radius:.3em;white-space:pre-wrap}
+.igtabs{flex:none;display:flex;justify-content:space-around;align-items:center;padding:.6em 0 2em;border-top:.5px solid #262626;background:#000}
+.igtabs svg{width:1.5em;height:1.5em;fill:none;stroke:#fff;stroke-width:1.8}
+.igtabs .on svg{fill:#fff}
+.igtabs .me i{display:block;width:1.6em;height:1.6em;border-radius:50%;background:center/cover}
+.igtabs .me.on i{box-shadow:0 0 0 .12em #000,0 0 0 .22em #fff}
+.pfhd{text-align:center;padding:3.6em var(--gap) .6em;font-size:1.1em}
+.pftop{display:flex;align-items:center;gap:1.2em;padding:.4em var(--gap)}
+.pfav{width:5.6em;height:5.6em;border-radius:50%;padding:.22em;background:#5a5a60;flex:none}
+.pfav div{width:100%;height:100%;border-radius:50%;border:.2em solid #000;background:center/cover}
+.pfr{flex:1;min-width:0}
+.pfname{font-weight:700;font-size:.95em;margin-bottom:.4em}.pfname span{color:#a8a8a8;font-weight:400}
+.pfstats{display:flex;justify-content:space-between}
+.pfstats div{display:flex;flex-direction:column;font-size:.8em;line-height:1.25}.pfstats b{font-size:1.15em}
+.pfbio{padding:.6em var(--gap) .2em;font-size:.88em}
+.pfbtns{display:flex;gap:.4em;padding:.8em var(--gap)}
+.pfbtns button{flex:1;background:#262a30;border-radius:.6em;padding:.5em;font-size:.82em;font-weight:600}
+.pfhl{display:flex;gap:.9em;padding:.4em var(--gap) .8em;overflow-x:auto;scrollbar-width:none}
+.pfhl::-webkit-scrollbar{display:none}
+.pfhl div{display:flex;flex-direction:column;align-items:center;gap:.3em;flex:none;width:4.4em}
+.pfhl i{width:4em;height:4em;border-radius:50%;box-shadow:0 0 0 .12em #000,0 0 0 .22em #4a4a50;display:flex;align-items:center;justify-content:center;font-style:normal}
+.pfhl span{font-size:.68em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pftabs{display:flex;justify-content:space-around;border-bottom:.5px solid #262626}
+.pftabs span{padding:.6em 1em;color:#8e8e8e}.pftabs span.on{color:#fff;box-shadow:inset 0 -.12em 0 #fff}
+.pftabs svg{width:1.4em;height:1.4em;fill:currentColor}
+.pftabs span:not(:first-child) svg{fill:none}
+.pfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
+.pfgrid div{aspect-ratio:3/4;background:#222 center/cover;position:relative}
+.pin2{position:absolute;top:.35em;right:.35em;width:1em;height:1em}.pin2 svg{width:100%;height:100%;filter:drop-shadow(0 0 2px #0008)}
+.ig.dmth{background:#0c0f14}
+.ig.dmth .igdmhd.room{border-bottom:.5px solid #1f232b}
+.igdmhd .who b::after{content:" ›";color:#a8a8a8;font-weight:400}
+.ig.dmth .igb{background:#262a33}
+.ig.dmth .igr .igb{background:linear-gradient(180deg,#b43be6,#7a45f2 45%,#5b4ff5);background-attachment:fixed}
+.igseen2{align-self:flex-end;width:1.1em;height:1.1em;border-radius:50%;margin-top:.3em}
+.ig.dmth .iginbar{background:#1e222a}
+.ig.dmth .igcam{background:#5b51f7}
 @media (max-width:520px){
   body{padding:0;gap:0;justify-content:flex-start;background:#000}
   .label,.under{display:none}
