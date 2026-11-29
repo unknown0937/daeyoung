@@ -520,10 +520,14 @@ input,textarea{font:inherit;color:inherit}
 .guide{font-size:12.5px;color:var(--page-muted);text-align:center;min-height:1.2em}
 .off-btn{font-size:13px;background:#3a3c42;border-radius:999px;padding:8px 20px;color:var(--page-ink)}
 .off-btn[hidden]{display:none}
-.phone{position:relative;height:min(84svh,calc((100vw - 32px) * 2.1667));aspect-ratio:9/19.5;background:#111;border-radius:14%/6.5%;padding:2.2%;box-shadow:0 0 0 1.5px #55575d,0 0 0 4px #1b1c1f,0 24px 60px rgba(0,0,0,.5)}
+.phone{position:relative;height:min(84svh,calc((100vw - 32px) * 2.0923));aspect-ratio:71.5/149.6;background:#0d0d0f;border-radius:17%/8.1%;padding:0;box-shadow:inset 0 0 0 1px #3c3d41,0 0 0 1.5px #6e7076,0 0 0 3px #2a2b2f,0 24px 60px rgba(0,0,0,.5)}
+.side{position:absolute;width:3px;background:#5d5f65;border-radius:2px;border:0;padding:0}
+.side.l1{left:-4px;top:15%;height:4%}.side.l2{left:-4px;top:22%;height:7.5%}.side.l3{left:-4px;top:31%;height:7.5%}
+.side.r1{right:-4px;top:25%;height:11%;cursor:pointer}
+.side.r1:hover{background:#8a8c92}
 .phone.buzz{animation:buzz .09s linear infinite}
 @keyframes buzz{0%{transform:translate(.4px,0)}25%{transform:translate(0,.4px)}50%{transform:translate(-.4px,0)}75%{transform:translate(0,-.4px)}100%{transform:translate(.4px,0)}}
-.screen{position:relative;width:100%;height:100%;border-radius:12%/5.6%;overflow:hidden;background:#000;color:var(--ink);font-size:calc(var(--w,360px) / 390 * 16)}
+.screen{position:absolute;left:3.4%;right:3.4%;top:1.63%;bottom:1.63%;border-radius:13.5%/6.2%;overflow:hidden;background:#000;color:var(--ink);font-size:calc(var(--w,360px) / 390 * 16)}
 .layer{position:absolute;inset:0;overflow:hidden}
 .hide{display:none!important}
 .island{position:absolute;top:.7em;left:50%;transform:translateX(-50%);width:7.6em;height:2.2em;background:#000;border-radius:2em;z-index:60;pointer-events:none}
@@ -540,7 +544,11 @@ input,textarea{font:inherit;color:inherit}
 /* off / boot */
 .off{background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .off span{color:#3d3d40;font-size:.9em}
-.boot{background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em}
+.boot{background:#000}
+.bootbar{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:7em;height:.28em;border-radius:1em;background:#333;overflow:hidden;opacity:0;transition:opacity .4s}
+.bootbar.on{opacity:1}
+.bootbar i{display:block;height:100%;width:0;background:#fff;border-radius:1em;transition:width 1.6s ease-in-out}
+.bootbar.on i{width:100%}
 .ring{width:2.4em;height:2.4em;border-radius:50%;border:.22em solid #333;border-top-color:#fff;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .boot p{font-size:1em;color:#bbb;letter-spacing:.1em}
@@ -640,8 +648,8 @@ input,textarea{font:inherit;color:inherit}
 .ub{background:var(--red);color:#fff;font-size:.72em;font-weight:700;border-radius:1em;min-width:1.6em;height:1.6em;display:inline-flex;align-items:center;justify-content:center;padding:0 .4em;margin-left:.3em}
 .toast{position:absolute;left:50%;bottom:6em;transform:translateX(-50%);background:rgba(60,60,64,.95);color:#fff;padding:.6em 1.1em;border-radius:1.2em;font-size:.85em;z-index:90;white-space:nowrap;animation:fadeIn .25s}
 /* banner */
-.banner{position:absolute;top:.6em;left:.6em;right:.6em;z-index:80;background:rgba(44,44,48,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:1.4em;padding:.75em .9em;display:flex;gap:.7em;align-items:center;cursor:pointer;transform:translateY(-130%);transition:transform .38s cubic-bezier(.2,.8,.3,1);box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.banner.on{transform:none}
+.banner{position:absolute;top:.6em;left:.6em;right:.6em;z-index:80;background:rgba(44,44,48,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:1.4em;padding:.75em .9em;display:flex;gap:.7em;align-items:center;cursor:pointer;transform:translateY(-150%);opacity:0;transition:transform .38s cubic-bezier(.2,.8,.3,1),opacity .3s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.banner.on{transform:none;opacity:1}
 /* kakao */
 .kk{background:#1a1a1a}
 .kk .top{background:#1a1a1a}
@@ -926,12 +934,23 @@ input,textarea{font:inherit;color:inherit}
 .composer{z-index:40;background:#000;display:flex;flex-direction:column}
 .composer .cimg{aspect-ratio:4/5;background:center/cover;position:relative;flex:none;width:100%}
 .composer textarea{background:#111;border:0;margin:.8em var(--gap);border-radius:.6em;padding:.7em;color:#fff;resize:none;height:4em;font-size:.9em}
+@media (max-width:520px){
+  body{padding:0;gap:0;justify-content:flex-start;background:#000}
+  .label,.under{display:none}
+  .phone{position:fixed;inset:0;width:100vw;height:100dvh;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none;background:#000}
+  .screen{border-radius:0;inset:0}
+  .island{display:none}
+  .status{padding-top:calc(.5em + env(safe-area-inset-top))}
+  .side{display:none}
+  .side.r1{display:block;right:0;top:30%;width:5px;height:9%;background:rgba(255,255,255,.28);border-radius:3px 0 0 3px;z-index:99}
+  .side.r1::before{content:"";position:absolute;inset:-6px -2px -6px -14px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div class="label" id="label">김려원의 아이폰</div>
-<div class="phone" id="phone"><div class="screen" id="screen"></div></div>
+<div class="phone" id="phone"><span class="side l1"></span><span class="side l2"></span><span class="side l3"></span><button class="side r1" id="sideBtn" aria-label="측면 버튼"></button><div class="screen" id="screen"></div></div>
 <div class="under">
   <div class="guide" id="guide">화면을 눌러서 전원을 켜 보세요</div>
   <button class="off-btn" id="offBtn" hidden>화면 끄기</button>
@@ -1006,7 +1025,7 @@ scr.innerHTML = `
   <div class="island"></div>
   <div class="status hide" id="status"><span id="stime"></span><span class="r">${ICON.signal}${ICON.wifi}<span class="batt" id="batt"><b><i></i></b></span></span></div>
   <div class="layer off" id="L_off"><span>눌러서 전원 켜기</span></div>
-  <div class="layer boot hide" id="L_boot"><div class="ring"></div><p></p></div>
+  <div class="layer boot hide" id="L_boot"><div class="bootbar"><i></i></div></div>
   <div class="layer lock hide" id="L_lock"><div class="wall"></div><div class="clock"><div class="d"></div><div class="t"></div></div><div class="nstack"></div><div class="lockhint">눌러서 잠금 해제</div></div>
   <div class="layer pass hide" id="L_pass"></div>
   <div class="layer home hide" id="L_home"></div>
@@ -1070,15 +1089,16 @@ L('off').onclick = powerOn;
 async function powerOn() {
   if (S.busy) return; S.busy = true;
   if (!S.phase) { initData(); S.phase = 1; S.clockBase = DATA.phase1.startMin; S.clockStart = Date.now(); }
-  show('boot'); L('boot').querySelector('p').textContent = DATA.bootName;
+  show('boot'); const bb = L('boot').querySelector('.bootbar'); bb.classList.remove('on');
   guideEl.textContent = '';
-  await wait(2000);
+  await wait(700); bb.classList.add('on'); await wait(1900);
   S.on = true; statusEl.classList.remove('hide'); tickStatus();
   offBtn.hidden = false;
   showLock(true);
   S.busy = false;
 }
 offBtn.onclick = screenOff;
+document.getElementById('sideBtn').onclick = () => { if (!S.on) powerOn(); else screenOff(); };
 
 /* 잠금화면 */
 function nIcon(app) {

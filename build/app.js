@@ -64,7 +64,7 @@ scr.innerHTML = `
   <div class="island"></div>
   <div class="status hide" id="status"><span id="stime"></span><span class="r">${ICON.signal}${ICON.wifi}<span class="batt" id="batt"><b><i></i></b></span></span></div>
   <div class="layer off" id="L_off"><span>눌러서 전원 켜기</span></div>
-  <div class="layer boot hide" id="L_boot"><div class="ring"></div><p></p></div>
+  <div class="layer boot hide" id="L_boot"><div class="bootbar"><i></i></div></div>
   <div class="layer lock hide" id="L_lock"><div class="wall"></div><div class="clock"><div class="d"></div><div class="t"></div></div><div class="nstack"></div><div class="lockhint">눌러서 잠금 해제</div></div>
   <div class="layer pass hide" id="L_pass"></div>
   <div class="layer home hide" id="L_home"></div>
@@ -128,15 +128,16 @@ L('off').onclick = powerOn;
 async function powerOn() {
   if (S.busy) return; S.busy = true;
   if (!S.phase) { initData(); S.phase = 1; S.clockBase = DATA.phase1.startMin; S.clockStart = Date.now(); }
-  show('boot'); L('boot').querySelector('p').textContent = DATA.bootName;
+  show('boot'); const bb = L('boot').querySelector('.bootbar'); bb.classList.remove('on');
   guideEl.textContent = '';
-  await wait(2000);
+  await wait(700); bb.classList.add('on'); await wait(1900);
   S.on = true; statusEl.classList.remove('hide'); tickStatus();
   offBtn.hidden = false;
   showLock(true);
   S.busy = false;
 }
 offBtn.onclick = screenOff;
+document.getElementById('sideBtn').onclick = () => { if (!S.on) powerOn(); else screenOff(); };
 
 /* 잠금화면 */
 function nIcon(app) {
