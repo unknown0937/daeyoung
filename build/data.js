@@ -24,6 +24,7 @@ const DATA = {
     { id: 'hongjoong', name: '김홍중', pf: null, send: 'no', rows: [['d', '2026년 11월 18일 수요일'], ['t', '오후 10:47', '응 잘 들어가~~']] },
   ],
   kakaoOrder: ['dy', 'sakuya', 'gumi', 'raewon', 'sion', 'sua', 'san', 'ryo', 'hongjoong', 'riku'],
+  mijiName: '왱',   // 구미bear(구미지)한테 '미지', '구미지'라고 부르면 오는 답장
   gumiKakao: ['ㅋㅋㅋ', '헐 ㄹㅇ?', '웅웅', '이따 연락해', 'ㅋㅋㅋㅋ 미쳤다', '오케이'],
   dyName: '김대영🐶',
   wyName: '정우영',
