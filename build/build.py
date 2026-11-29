@@ -10,7 +10,7 @@ IMGS = {
     'story': ('story.jpg', 900), 'selfie': ('selfie.jpg', 900), 'dyProfile': ('daeyoung-profile.jpg', 360),
     'wyProfile': ('wooyoung-profile.jpg', 360), 'wySelfie': ('wooyoung-selfie.jpg', 900),
     't1': ('trash/1.jpg', 900), 't2': ('trash/2.jpg', 900), 't3': ('trash/3.jpg', 900),
-    'post1': ('post-1.jpg', 900), 'post2': ('post-2.jpg', 900), 'gumiProfile': ('gumi-profile.jpg', 360),
+    'post1': ('post-1.jpg', 900), 'post2': ('post-2.jpg', 900), 'gumiProfile': ('gumi-profile.jpg', 360), 'sakuyaProfile': ('sakuya-profile.jpg', 360), 'sionProfile': ('sion-profile.jpg', 360),
 }
 
 def enc(path, edge):

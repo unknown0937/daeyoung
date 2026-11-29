@@ -109,8 +109,8 @@ function mkMsgs(rows, who) {
 function initData() {
   const K = (id, name, pf, rows, extra = {}) => S.chats[id] = Object.assign({ id, name, pf, msgs: mkMsgs(rows, id), unread: 0, kind: 'kakao' }, extra);
   K('dy', DATA.dyName, IMG.dyProfile, DATA.p1.dyChat);
-  K('sakuya', '사쿠야', null, DATA.sakuya);
-  K('sion', '시온', null, DATA.sion);
+  K('sakuya', '사쿠야', IMG.sakuyaProfile, DATA.sakuya);
+  K('sion', '시온', IMG.sionProfile, DATA.sion);
   K('gumi', '구미bear', IMG.gumiProfile, DATA.gumi);
   K('wy', DATA.wyName, null, DATA.wyBlocked, { blocked: true });
   S.sms.mom = { id: 'mom', name: '엄마', msgs: mkMsgs(DATA.mom, 'mom'), unread: 0 };
@@ -888,17 +888,38 @@ APPS.gallery = (v) => {
 
 /* ═════════════ 메모 ═════════════ */
 APPS.memo = (v) => {
+  v.classList.add('notes');
+  const today = new Date((S.phase === 2 ? DATA.phase2.ymd : DATA.phase1.ymd) + 'T23:00');
+  const D = m => new Date(m.date);
+  const ap = d => `${d.getHours() < 12 ? '오전' : '오후'} ${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const section = m => { const days = Math.floor((today - D(m)) / 864e5); if (days < 1) return '오늘'; if (days < 2) return '어제'; if (days < 7) return '이전 7일'; if (days < 30) return '이전 30일'; return `${D(m).getMonth() + 1}월`; };
+  const shortDate = m => { const d = D(m), days = Math.floor((today - d) / 864e5); if (days < 1) return ap(d); if (days < 2) return '어제'; return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
+  const preview = m => m.check ? m.check.map(c => c[1]).join(' ') : (m.body.split('\n').slice(m.body.split('\n')[0] === m.title ? 1 : 0).join(' ') || '추가 텍스트 없음');
+  const Y = '#e5b50a';
+  const icoShare = `<svg class="nshare" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
   const list = () => {
-    const card = (m, i) => `<div class="memo" data-i="${i}"><b>${esc(m.title)}</b><span>${esc(m.date)}  ${esc(m.body ? (m.body.split('\n').slice(m.shared ? 1 : 0).join(' ') || m.body) : m.check.map(c => c[1]).join(', '))}</span>${m.shared ? `<em class="shr"><i class="shav" style="background-image:url(${IMG.dyProfile})"></i>${esc(m.by)}님과 공유됨</em>` : ''}</div>`;
-    const sh = DATA.memos.map((m, i) => [m, i]).filter(x => x[0].shared), mine = DATA.memos.map((m, i) => [m, i]).filter(x => !x[0].shared);
-    v.innerHTML = `${topBar('', '', '')}<div class="big">메모</div><div class="scroll">${sh.length ? `<div class="msec">공유됨</div>${sh.map(x => card(...x)).join('')}` : ''}<div class="msec">나의 메모</div>${mine.map(x => card(...x)).join('')}</div>`;
+    const items = DATA.memos.map((m, i) => [m, i]).sort((x, y) => D(y[0]) - D(x[0]));
+    const groups = []; items.forEach(x => { const k = section(x[0]); let g = groups.find(g => g[0] === k); if (!g) groups.push(g = [k, []]); g[1].push(x); });
+    v.innerHTML = `<div class="ntop"><button class="nback">${ICON.back}폴더</button><span class="ncirc">⋯</span></div>
+    <div class="nbig">메모</div><div class="nsearch">🔍 <span>검색</span><span style="margin-left:auto">🎙</span></div>
+    <div class="scroll">${groups.map(g => `<div class="nsec">${g[0]}</div><div class="ngroup">${g[1].map(([m, i]) => `<div class="nrow" data-i="${i}"><b>${esc(m.title)}</b><span>${m.shared ? icoShare : ''}<em>${shortDate(m)}</em> ${esc(preview(m))}</span></div>`).join('')}</div>`).join('')}<div style="height:1em"></div></div>
+    <div class="nbar"><span></span><span class="ncnt">메모 ${DATA.memos.length}개</span><svg viewBox="0 0 24 24" style="color:${Y}"><path d="M4 20h4l11-11-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 7l4 4" stroke="currentColor" stroke-width="1.8"/></svg></div>`;
+    v.querySelector('.nback').onclick = () => closeApp();
     v.querySelectorAll('[data-i]').forEach(e => e.onclick = () => body(+e.dataset.i));
   };
   const body = i => {
-    const m = DATA.memos[i];
-    v.innerHTML = `${topBar('', '메모', '')}<div class="scroll"><div class="memobody"><div style="font-size:1.4em;font-weight:800;margin-bottom:.2em">${esc(m.title)}</div><div style="font-size:.78em;color:var(--ink2);margin-bottom:.8em">${esc(m.date)}${m.shared ? ` · <span style="color:#e6b800">${esc(m.by)}님이 편집함</span>` : ''}</div>${m.shared ? `<div class="shbody">${esc(m.body)}</div>` : m.check ? m.check.map((c, k) => `<div class="chk ${c[0] ? 'done' : ''}" data-k="${k}"><i class="${c[0] ? 'on' : ''}">${c[0] ? '✓' : ''}</i><span>${esc(c[1])}</span></div>`).join('') : esc(m.body)}</div></div>`;
-    v.querySelector('.back').onclick = list;
-    v.querySelectorAll('.chk').forEach(c => c.onclick = () => { const it = m.check[+c.dataset.k]; it[0] = it[0] ? 0 : 1; body(i); });
+    const m = DATA.memos[i], d = D(m);
+    let lines = m.body ? m.body.split('\n') : [];
+    const titleInBody = lines[0] === m.title; if (titleInBody) lines = lines.slice(1);
+    const content = m.check
+      ? m.check.map((c, k) => `<div class="nchk ${c[0] ? 'done' : ''}" data-k="${k}"><i>${c[0] ? '<svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" stroke="#000" stroke-width="2.6" fill="none"/></svg>' : ''}</i><span>${esc(c[1])}</span></div>`).join('')
+      : lines.map(t => `<div class="${m.shared ? 'nhl' : ''}">${esc(t) || '&nbsp;'}</div>`).join('');
+    v.innerHTML = `<div class="ntop"><button class="nback">${ICON.back}메모</button><span style="display:flex;gap:1.1em;align-items:center">${m.shared ? `<span class="nsharebtn">${icoShare}<i>✓</i></span>` : ''}<svg viewBox="0 0 24 24" class="nic"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="ncirc">⋯</span></span></div>
+    <div class="scroll"><div class="ndate">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${ap(d)}${m.shared ? `<br><span style="color:${Y}">${esc(m.by)}님이 마지막으로 편집함</span>` : ''}</div>
+    <div class="ntitle"><span class="${m.shared && titleInBody ? 'nhl' : ''}" style="display:inline">${esc(m.title)}</span></div><div class="nbody">${content}</div></div>
+    <div class="nbar"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17" r="1.6"/><path d="M9 7h11M9 12h11M9 17h11" stroke="currentColor" stroke-width="1.8"/></svg><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg viewBox="0 0 24 24"><path d="M4 20h4l11-11-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>`;
+    v.querySelector('.nback').onclick = list;
+    v.querySelectorAll('.nchk').forEach(c => c.onclick = () => { const it = m.check[+c.dataset.k]; it[0] = it[0] ? 0 : 1; body(i); });
   };
   list();
 };
@@ -1000,13 +1021,13 @@ APPS.insta = (v, arg) => {
   const feed = () => {
     S.openChat = null;
     const me = `<div class="st" id="myst"><div class="ring2 ${I.story ? '' : 'none'}"><div style="background-image:url(${IMG.wallpaper})">${I.story ? '' : '<span class="plus">+</span>'}</div></div>내 스토리</div>`;
-    const others = [['sakuyaaaa._', 0], ['m9u9u9', 0], ['sion', 1], ['rYo._.', 1], ['on1y.on3', 0]].map(o => `<div class="st"><div class="ring2 ${o[1] ? 'seen' : ''}"><div style="background:hsl(${o[0].length * 47 % 360} 30% 35%)"></div></div>${esc(o[0])}</div>`).join('');
+    const others = [['sakuyaaaa._', 0], ['m9u9u9', 0], ['sion', 1], ['rYo._.', 1], ['on1y.on3', 0]].map(o => `<div class="st"><div class="ring2 ${o[1] ? 'seen' : ''}"><div style="${({ 'sakuyaaaa._': IMG.sakuyaProfile, sion: IMG.sionProfile })[o[0]] ? `background-image:url(${({ 'sakuyaaaa._': IMG.sakuyaProfile, sion: IMG.sionProfile })[o[0]]})` : `background:hsl(${o[0].length * 47 % 360} 30% 35%)`}"></div></div>${esc(o[0])}</div>`).join('');
     const postHtml = I.posted ? postCard() : '';
     v.innerHTML = `<div class="ighd"><b>Instagram</b><div class="acts"><button id="heartB"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></button><button id="dmB"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7z"/><path d="m10 13 4-4"/></svg>${I.dmUnread ? `<span class="badge" style="top:-.5em;right:-.6em">${I.dmUnread}</span>` : ''}</button></div></div>
     <div class="scroll"><div class="stories">${me}${others}</div>
     ${S.story.postReady && !I.posted ? '<div class="postbtn" id="postB">＋ 게시물 올리기</div>' : ''}
     ${postHtml}
-    <div class="post"><div class="ph"><i style="background:hsl(200 30% 35%)"></i>sakuyaaaa._</div><div class="pimg" style="background:linear-gradient(135deg,#2b2f3a,#11131a);display:flex;align-items:center;justify-content:center;color:#777;font-size:.85em">📷</div><div class="pacts"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b>좋아요 812개</b></p><p><b>sakuyaaaa._</b> 오사카 첫날🌙</p></div>
+    <div class="post"><div class="ph"><i style="background-image:url(${IMG.sakuyaProfile})"></i>sakuyaaaa._</div><div class="pimg" style="background:linear-gradient(135deg,#2b2f3a,#11131a);display:flex;align-items:center;justify-content:center;color:#777;font-size:.85em">📷</div><div class="pacts"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b>좋아요 812개</b></p><p><b>sakuyaaaa._</b> 오사카 첫날🌙</p></div>
     </div>${igTabs('home')}`;
     bindTabs();
     v.querySelector('#myst').onclick = () => I.story ? viewStory() : storyCompose();
