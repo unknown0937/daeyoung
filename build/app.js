@@ -112,7 +112,9 @@ function initData() {
   K('sakuya', '사쿠야', IMG.sakuyaProfile, DATA.sakuya);
   K('sion', '시온', IMG.sionProfile, DATA.sion);
   K('gumi', '구미bear', IMG.gumiProfile, DATA.gumi);
+  DATA.friends.forEach(f => K(f.id, f.name, f.pf ? IMG[f.pf] : null, f.rows, { send: f.send }));
   K('wy', DATA.wyName, null, DATA.wyBlocked, { blocked: true });
+  DATA.kakaoOrder.forEach((id, i) => { if (S.chats[id]) S.chats[id].lastOrder = 1000 - i; });
   S.sms.mom = { id: 'mom', name: '엄마', msgs: mkMsgs(DATA.mom, 'mom'), unread: 0 };
   S.sms.dad = { id: 'dad', name: '아빠', msgs: mkMsgs(DATA.dad, 'dad'), unread: 0 };
   S.calls = DATA.calls.map(c => ({ name: c[0], kind: c[1], time: c[2], dur: c[3] }));
@@ -336,8 +338,8 @@ APPS.kakao = (v, chatId) => {
   const blocked = Object.values(S.chats).filter(c => c.blocked);
   v.innerHTML = `${topBar('채팅', '', '')}<div class="scroll kklist">${list.map(c => {
     const last = [...c.msgs].reverse().find(m => m.k === 'msg'); const pv = last ? (last.type === 'img' ? '사진' : last.type === 'loc' ? '위치' : last.del ? '삭제된 메시지입니다.' : last.text) : '';
-    return `<div class="row" data-c="${c.id}"><div class="av" style="${c.pf ? `background-image:url(${c.pf})` : ''}">${c.pf ? '' : esc(c.name[0])}</div><div class="rb"><div class="rt"><b>${esc(c.name)}</b><span>${last ? esc(last.time) : ''}</span></div><div class="rp">${esc(pv)}</div></div>${c.unread ? `<span class="ub">${c.unread}</span>` : ''}</div>`;
-  }).join('')}${blocked.length ? `<div class="blockedrow" data-c="wy">차단된 연락처로부터 온 메시지 (${blocked.reduce((a, c) => a + c.msgs.filter(m => m.k === 'msg').length, 0)})</div>` : ''}</div>`;
+    return `<div class="row" data-c="${c.id}"><div class="av ${c.pf ? '' : 'defpf'}" style="${c.pf ? `background-image:url(${c.pf})` : ''}"></div><div class="rb"><div class="rt"><b>${esc(c.name)}</b><span>${last ? esc(last.time) : ''}</span></div><div class="rp">${esc(pv)}</div></div>${c.unread ? `<span class="ub">${c.unread}</span>` : ''}</div>`;
+  }).join('')}${blocked.map(c => { const last = [...c.msgs].reverse().find(m => m.k === 'msg'); return `<div class="row" data-c="${c.id}"><div class="av defpf"></div><div class="rb"><div class="rt"><b>(차단한 사용자)</b><span>${last ? esc(last.time) : ''}</span></div><div class="rp">${last ? esc(last.text) : ''}</div></div></div>`; }).join('')}</div>`;
   v.querySelectorAll('[data-c]').forEach(r => r.onclick = () => openRoom(v, r.dataset.c));
 };
 
@@ -345,7 +347,7 @@ function openRoom(v, id) {
   const c = S.chats[id]; S.openChat = id; S.view = 'room';
   v.className = 'layer appv room' + (c.blocked ? ' blocked' : '');
   const pf = c.blocked ? null : (id === 'wy' && !c.blocked ? IMG.wyProfile : c.pf);
-  v.innerHTML = `${topBar(esc(c.name), ' ', id === 'dy' ? ICON.phone.replace('<svg', '<svg style="width:1.3em;height:1.3em;fill:#111"') : '')}
+  v.innerHTML = `${topBar(esc(c.blocked ? '(차단한 사용자)' : c.name), ' ', id === 'dy' ? ICON.phone.replace('<svg', '<svg style="width:1.3em;height:1.3em;fill:#111"') : '')}
    ${c.blocked ? `<div class="blockbar"><span>차단한 사용자입니다. 메시지를 보낼 수 없어요.</span>${S.wy.chosenDy ? '' : '<button id="unblk">차단 해제</button>'}</div>` : ''}
    <div class="scroll" id="msgScroll"><div class="msgs" id="msgs"></div></div>
    <div class="plusmenu hide" id="plusMenu"><button data-p="album"><i style="background:#6cc070">▦</i>앨범</button><button data-p="cam"><i style="background:#5aa0e6">◉</i>카메라</button><button data-p="loc"><i style="background:#3cb3a0">⌖</i>위치</button></div>
@@ -372,9 +374,9 @@ function openRoom(v, id) {
 }
 function updateInputLock() {
   const v = L('app'); const inbar = v.querySelector('#inbar'); if (!inbar || !S.openChat) return;
-  const c = S.chats[S.openChat]; const lock = c.blocked || (S.openChat === 'dy' && (!S.story.inputOpen || S.callActive)) || S.ended;
+  const c = S.chats[S.openChat]; const lock = c.blocked || c.send === 'no' || (S.openChat === 'dy' && (!S.story.inputOpen || S.callActive)) || S.ended;
   inbar.classList.toggle('locked', lock); const inp = inbar.querySelector('input'); inp.disabled = lock;
-  if (!c.blocked) inp.placeholder = lock ? '잠시만요…' : '메시지 입력';
+  if (!c.blocked) inp.placeholder = c.send === 'no' ? '메시지를 보낼 수 없어요' : lock ? '잠시만요…' : '메시지 입력';
 }
 function updatePlusGlow() { const b = L('app').querySelector('#plusBtn'); if (b) b.classList.toggle('glow', S.openChat === 'dy' && S.story.locAsked && !S.story.locShared); }
 function scrollEnd() { const s = L('app').querySelector('#msgScroll'); if (s) requestAnimationFrame(() => s.scrollTop = s.scrollHeight); }
@@ -389,11 +391,12 @@ function msgEl(c, m, prev, next) {
   else if (m.type === 'img') body = `<div class="bub img"><img src="${IMG[m.img]}" alt=""></div>`;
   else if (m.type === 'loc') body = `<div class="locbub"><div class="locmap"><i></i></div><p><b>위치 공유</b><br>${esc(DATA.here[0])}</p></div>`;
   else body = `<div class="bub">${esc(m.text)}${m.react ? `<span class="react">${m.react === 'check' ? '✔' : m.react}</span>` : ''}</div>`;
+  const oneMine = mine && c.send === 'unread' && m.live ? '<span class="one">1</span>' : '';
   const one = c.id === 'wy' && !mine && ((c.blocked && !c.everUnblocked) || (S.wyFade && !m.afterUnblock)) ? `<span class="one ${c.blocked ? '' : 'gone'}">1</span>` : '';
-  const time = sameNext ? '' : `<span class="mtime">${one}${esc(m.time)}</span>`;
+  const time = sameNext ? (oneMine ? `<span class="mtime">${oneMine}</span>` : '') : `<span class="mtime">${one}${oneMine}${esc(m.time)}</span>`;
   const pf = c.blocked ? null : (c.id === 'wy' ? IMG.wyProfile : c.pf);
-  const head = !mine && !sameUpPrev;
-  const el = h(`<div class="mline ${mine ? 'mine' : ''} ${sameUpPrev ? '' : 'newgrp'}">${mine ? '' : (head ? `<div class="pf" style="${pf ? `background-image:url(${pf})` : ''}"></div>` : '<div class="pfsp"></div>')}<div class="mcol">${head ? `<div class="mname">${esc(c.name)}</div>` : ''}<div class="bwrap">${body}${time}</div></div></div>`);
+  const head = !mine && !sameUpPrev; const shownName = c.blocked ? '(차단한 사용자)' : c.name;
+  const el = h(`<div class="mline ${mine ? 'mine' : ''} ${sameUpPrev ? '' : 'newgrp'}">${mine ? '' : (head ? `<div class="pf ${pf ? '' : 'defpf'}" style="${pf ? `background-image:url(${pf})` : ''}"></div>` : '<div class="pfsp"></div>')}<div class="mcol">${head ? `<div class="mname">${esc(shownName)}</div>` : ''}<div class="bwrap">${body}${time}</div></div></div>`);
   return el;
 }
 function renderMsgs(box, c) {
@@ -440,11 +443,12 @@ async function addIncoming(id, lines, opt = {}) {
 
 /* 내가 보내는 메시지 */
 function userSend(id, text) {
-  const m = { k: 'msg', from: 'me', time: fmt(nowMin()), text };
+  const m = { k: 'msg', from: 'me', time: fmt(nowMin()), text, live: true };
   pushMsg(id, m);
   if (id === 'dy') onUserToDy(text);
   else if (id === 'wy') onUserToWy(text);
-  else if (id === 'gumi') { T(() => addIncoming('gumi', ['ㅋㅋㅋ', '이따 연락해']), 1200); }
+  else if (id === 'gumi') { S.gumiK = (S.gumiK || 0); const g = DATA.gumiKakao[S.gumiK++ % DATA.gumiKakao.length]; T(() => addIncoming('gumi', [g]), 1200); }
+  else if (S.chats[id] && S.chats[id].send === 'unread') { /* 안 읽음 */ }
   else if (id === 'sakuya') { T(() => addIncoming('sakuya', S.phase === 2 ? ['ㅋㅋㅋ 형한테 전화해봐', '내가 말했다고 하지 마ㅋㅋ'] : ['ㅋㅋㅋ', '형 지금 숙소에서 너 얘기만 해']), 1300); }
   else if (id === 'sion') { T(() => addIncoming('sion', ['ㅋㅋㅋ 대영이 좀 살려줘']), 1300); }
 }

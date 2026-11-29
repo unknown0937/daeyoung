@@ -12,7 +12,19 @@ const DATA = {
   phase2: { dateLabel: '12월 1일 화요일', ymd: '2026-12-01', startMin: 17 * 60 + 47, battery: 23, weather: { place: '서울', temp: '3°', sky: '흐림', icon: 'cloud' }, weatherAfter: { place: '서울', temp: '5°', sky: '맑음', icon: 'sun' }, dday: 100 },
   phase1Seconds: 300,          // 99일이 진행되는 실제 시간(초)
 
-  contacts: ['구미bear', '사쿠야', '김대영🐶', '엄마', '아빠', '시온'],
+  contacts: ['구미bear', '김래원👄👄👄', '김대영🐶', '김홍중', '리쿠', '료', '사쿠야', '시온', '안수아 찐', '엄마', '아빠', '최산'],
+
+  /* 카톡 친구들 (send: 'unread' = 보내도 안 읽음, 'no' = 보낼 수 없음) */
+  friends: [
+    { id: 'raewon', name: '김래원👄👄👄', pf: 'raewonProfile', send: 'unread', rows: [['d', '2026년 11월 28일 토요일'], ['t', '오후 11:02', '야 너 다음 주에 시간 돼?'], ['m', '오후 11:30', '수요일 빼고 다 됨'], ['t', '오후 11:31', 'ㅇㅋ 연락할게']] },
+    { id: 'sua', name: '안수아 찐', pf: 'suaProfile', send: 'unread', rows: [['d', '2026년 11월 27일 금요일'], ['t', '오후 4:18', '려원아 그 카페 이름 뭐였지'], ['m', '오후 4:25', '망원동 거기?'], ['t', '오후 4:25', 'ㅇㅇ 사진 보내줘ㅋㅋ']] },
+    { id: 'ryo', name: '료', pf: null, send: 'no', rows: [['d', '2026년 11월 20일 금요일'], ['t', '오후 6:12', '려원아 형 생일 때 고마웠어ㅋㅋ'], ['m', '오후 6:30', '뭘요ㅋㅋㅋ']] },
+    { id: 'riku', name: '리쿠', pf: null, send: 'no', rows: [['d', '2026년 11월 16일 월요일'], ['t', '오후 1:05', '려원아 다음에 다 같이 밥 먹자!'], ['m', '오후 1:20', '좋아요 오빠!']] },
+    { id: 'san', name: '최산', pf: null, send: 'no', rows: [['d', '2026년 11월 26일 목요일'], ['t', '오전 2:14', '려원아 우영이가 자꾸 술마시고 너 얘기한다;;;']] },
+    { id: 'hongjoong', name: '김홍중', pf: null, send: 'no', rows: [['d', '2026년 11월 18일 수요일'], ['t', '오후 10:47', '응 잘 들어가~~']] },
+  ],
+  kakaoOrder: ['dy', 'sakuya', 'gumi', 'raewon', 'sion', 'sua', 'san', 'ryo', 'hongjoong', 'riku'],
+  gumiKakao: ['ㅋㅋㅋ', '헐 ㄹㅇ?', '웅웅', '이따 연락해', 'ㅋㅋㅋㅋ 미쳤다', '오케이'],
   dyName: '김대영🐶',
   wyName: '정우영',
 
