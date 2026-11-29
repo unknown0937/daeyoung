@@ -81,7 +81,7 @@ input,textarea{font:inherit;color:inherit}
 .fade-in{animation:fadeIn .8s ease both}
 @keyframes fadeIn{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
 /* passcode */
-.pass{background:rgba(0,0,0,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;flex-direction:column;align-items:center;padding-top:6.5em;z-index:20}
+.pass{background:rgba(0,0,0,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;flex-direction:column;align-items:center;padding-top:11em;z-index:20}
 .pass h3{font-weight:500;font-size:1.15em}
 .dots{display:flex;gap:1.1em;margin:1.2em 0 .6em}
 .dots i{width:.85em;height:.85em;border-radius:50%;border:1.5px solid #fff}
@@ -90,7 +90,7 @@ input,textarea{font:inherit;color:inherit}
 @keyframes shake{20%,60%{transform:translateX(-.6em)}40%,80%{transform:translateX(.6em)}}
 .pmsg{min-height:1.4em;font-size:.85em;color:#ddd;text-align:center}
 .phint{min-height:1.3em;font-size:.82em;color:var(--yellow)}
-.pad{display:grid;grid-template-columns:repeat(3,4.9em);gap:1em 1.5em;margin-top:1.4em}
+.pad{display:grid;grid-template-columns:repeat(3,4.9em);gap:1em 1.5em;margin-top:auto;margin-bottom:7.2em}
 .pad button{width:4.9em;height:4.9em;border-radius:50%;background:rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1em}
 .pad button b{font-size:2em;font-weight:400;line-height:1}
 .pad button small{font-size:.6em;letter-spacing:.15em;font-weight:700;opacity:.9}
@@ -98,7 +98,7 @@ input,textarea{font:inherit;color:inherit}
 .pad .blank{background:none}
 .pass .cancel{position:absolute;bottom:3.2em;right:3.2em;font-size:1em}
 /* home */
-.home .widgets{position:absolute;top:4.2em;left:var(--gap);right:var(--gap);display:grid;grid-template-columns:1fr 1fr;gap:1em;z-index:2}
+.home .widgets{position:absolute;top:4.2em;left:var(--gap);right:var(--gap);display:grid;grid-template-columns:repeat(2,10.3em);justify-content:space-between;gap:1em;z-index:2}
 .wg{border-radius:1.4em;aspect-ratio:1;padding:1em;background:rgba(30,30,34,.5);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);position:relative;overflow:hidden}
 .wg.weather{background:linear-gradient(160deg,#4a5866,#2b333c);transition:background 2s}
 .wg.weather.sunny{background:linear-gradient(160deg,#3d8ee0,#2462b8)}

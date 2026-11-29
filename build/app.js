@@ -12,7 +12,7 @@ const h = (html) => { const t = document.createElement('template'); t.innerHTML 
 document.title = DATA.pageTitle;
 document.getElementById('label').textContent = DATA.pageTitle;
 
-function fitScreen() { scr.style.setProperty('--w', scr.clientWidth + 'px'); }
+function fitScreen() { scr.style.setProperty('--w', Math.min(scr.clientWidth, scr.clientHeight * 390 / 845) + 'px'); }
 new ResizeObserver(fitScreen).observe(scr); fitScreen();
 
 const ICON = {
@@ -199,13 +199,12 @@ function showPass(cb, overLayer) {
   passBuf = ''; passCb = cb || null;
   const el = L('pass');
   el.innerHTML = `<h3>암호 입력</h3><div class="dots">${'<i></i>'.repeat(DATA.passcode.length)}</div><div class="pmsg"></div><div class="phint"></div>
-  <div class="pad">${[['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']].map(k => `<button data-k="${k[0]}"><b>${k[0]}</b><small>${k[1]}</small></button>`).join('')}<button class="blank"></button><button data-k="0"><b>0</b></button><button class="blank" data-k="del" style="font-size:.9em">지우기</button></div>
-  <button class="cancel">취소</button>`;
+  <div class="pad">${[['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']].map(k => `<button data-k="${k[0]}"><b>${k[0]}</b><small>${k[1]}</small></button>`).join('')}<button class="blank"></button><button data-k="0"><b>0</b></button><button class="blank pact" style="font-size:1em">취소</button></div>`;
   if (passFails >= 4) el.querySelector('.phint').textContent = '힌트: ' + DATA.hint;
   el.classList.remove('hide');
   if (!overLayer) show('lock', 'pass'); else el.style.zIndex = 50;
   el.querySelectorAll('[data-k]').forEach(b => b.onclick = e => { e.stopPropagation(); passKey(b.dataset.k); });
-  el.querySelector('.cancel').onclick = e => { e.stopPropagation(); closePass(); };
+  el.querySelector('.pact').onclick = e => { e.stopPropagation(); passBuf ? passKey('del') : closePass(); };
   guideEl.textContent = '암호를 입력하세요 (키보드 숫자도 돼요)';
 }
 function closePass() { L('pass').classList.add('hide'); L('pass').style.zIndex = ''; const cb = passCb; passCb = null; if (!cb) showLock(false); }
@@ -213,6 +212,7 @@ function passKey(k) {
   const el = L('pass'); if (el.classList.contains('hide')) return;
   if (k === 'del') passBuf = passBuf.slice(0, -1); else if (passBuf.length < DATA.passcode.length) passBuf += k;
   el.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('f', i < passBuf.length));
+  const pa = el.querySelector('.pact'); if (pa) pa.textContent = passBuf ? '삭제' : '취소';
   if (passBuf.length === DATA.passcode.length) {
     if (passBuf === DATA.passcode) {
       setTimeout(() => { el.classList.add('hide'); el.style.zIndex = ''; const cb = passCb; passCb = null; passFails = 0; guideEl.textContent = ''; cb ? cb() : unlock(); }, 150);
@@ -221,7 +221,7 @@ function passKey(k) {
       const dots = el.querySelector('.dots'); dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
       el.querySelector('.pmsg').textContent = '암호가 맞지 않아요';
       if (passFails >= 4) el.querySelector('.phint').textContent = '힌트: ' + DATA.hint;
-      setTimeout(() => { passBuf = ''; el.querySelectorAll('.dots i').forEach(d => d.classList.remove('f')); }, 380);
+      setTimeout(() => { passBuf = ''; el.querySelectorAll('.dots i').forEach(d => d.classList.remove('f')); const pa = el.querySelector('.pact'); if (pa) pa.textContent = '취소'; }, 380);
     }
   }
 }
@@ -235,7 +235,7 @@ function unlock() {
   S.unlocked = true; homebar.classList.remove('hide');
   renderHome(); show('home');
   guideEl.textContent = '';
-  if (S.phase === 1 && !S.p1Started && !S.hintShown) { S.hintShown = true; const remind = () => { if (!S.insta.story && S.app !== 'insta' && S.unlocked) { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); vibrate(250); } }; setInterval(remind, 90000); T(() => { if (!S.insta.story && S.app !== 'insta') { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); vibrate(250); } }, 1500); }
+  if (S.phase === 1 && !S.p1Started && !S.hintShown) { S.hintShown = true; const remind = () => { if (!S.insta.story && S.app !== 'insta' && S.unlocked) { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); } }; setInterval(remind, 90000); T(() => { if (!S.insta.story && S.app !== 'insta') { clearNotifs('storyHint'); banner({ app: 'remind', chat: 'storyHint', title: '미리 알림', body: '대영이 보고 싶은데 스토리나 올릴까?' }); } }, 1500); }
   if (S.phase === 2 && S.story.lastSent && !S.story.lastRead) { /* 창밖 카톡 확인 후 */ }
   if (S.phase === 2 && S.story.lastSent && !S.story.postReady) preparePost();
 }
@@ -252,7 +252,7 @@ async function screenOff() {
   guideEl.textContent = '잠금화면을 눌러서 열어 보세요';
   if (S.phase === 2 && S.story.call2 && !S.story.lastSent && !S.wy.chosenWy) {
     S.story.lastSent = true;
-    T(() => { vibrate(500); addIncoming('dy', sp(DATA.story.lastKakao), { noTyping: true }); }, 1600);
+    T(() => { addIncoming('dy', sp(DATA.story.lastKakao), { noTyping: true }); }, 1600);
   }
 }
 
@@ -323,9 +323,9 @@ function banner(n) {
 function notify(n) {
   n.time = n.time || fmt(nowMin());
   if (!S.on) { S.notifs.unshift(n); return; }
-  if (!S.unlocked) { S.notifs.unshift(n); if (L('lock').classList.contains('hide') === false && !lockFlooding) { const st = L('lock').querySelector('.nstack'); st.prepend(nCard(n, true)); } vibrate(350); return; }
+  if (!S.unlocked) { S.notifs.unshift(n); if (L('lock').classList.contains('hide') === false && !lockFlooding) { const st = L('lock').querySelector('.nstack'); st.prepend(nCard(n, true)); } return; }
   if (S.app === n.app && S.openChat === n.chat) return;
-  S.notifs.unshift(n); banner(n); vibrate(250);
+  S.notifs.unshift(n); banner(n);
 }
 function clearNotifs(chat) { S.notifs = S.notifs.filter(n => n.chat !== chat); }
 
