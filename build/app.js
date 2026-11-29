@@ -1032,7 +1032,7 @@ APPS.insta = (v, arg) => {
     <div class="scroll"><div class="stories">${me}${others}</div>
     ${S.story.postReady && !I.posted ? '<div class="postbtn" id="postB">＋ 게시물 올리기</div>' : ''}
     ${postHtml}
-    <div class="post"><div class="ph"><i style="background-image:url(${IMG.sakuyaProfile})"></i>sakuyaaaa._</div><div class="pimg" style="background:linear-gradient(135deg,#2b2f3a,#11131a);display:flex;align-items:center;justify-content:center;color:#777;font-size:.85em">📷</div><div class="pacts"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b>좋아요 812개</b></p><p><b>sakuyaaaa._</b> 오사카 첫날🌙</p></div>
+    <div class="post"><div class="ph"><i style="background-image:url(${IMG.sakuyaProfile})"></i>sakuyaaaa._</div><div class="pimg" style="background-image:url(${IMG.sakuyaPost})"></div><div class="pacts"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></span></div><p><b>좋아요 812개</b></p><p><b>sakuyaaaa._</b> 오사카 첫날🌙</p></div>
     </div>${igTabs('home')}`;
     bindTabs();
     v.querySelector('#myst').onclick = () => I.story ? viewStory() : storyCompose();
