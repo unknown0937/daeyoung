@@ -536,6 +536,7 @@ function classify(raw, table, who) {
   if (S.lastIntent[who] === 'sleep' && /(그런|그)뜻|그런의미|그런거아니|그런말아니|오해/.test(c) && has('notThat')) return 'notThat';
   if (/(안|않|싫어|하지마|그만)/.test(c) && /보고싶/.test(c) && has('notMiss')) return 'notMiss';
   if (/(좋아하지마|안좋아|좋아하지않|싫어졌)/.test(c) && has('notLike')) return 'notLike';
+  if (/설레|설렘|설렌/.test(c) && (q || /설레냐|설레니/.test(c)) && has('flutterQ')) return 'flutterQ';
   if (/얼마나|얼마만큼/.test(c) && /좋아|사랑/.test(c)) return has('howMuch') ? 'howMuch' : 'likeQ';
   if (/왜|어디가/.test(c) && /좋아/.test(c) && has('whyLike')) return 'whyLike';
   if (/좋아/.test(c) && !/사랑/.test(c)) {
