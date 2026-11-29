@@ -1626,19 +1626,23 @@ function callScreen(kind, dir) {
     timerI = setInterval(() => { const s = Math.floor((Date.now() - started) / 1000); st.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
     st.textContent = '00:00';
     btns.innerHTML = `<div class="cbtn red disabled" id="hang"><i>${ICON.hang}</i>끊기</div>`;
-    tap.textContent = '화면을 누르면 다음 대사';
-    el.onclick = e => { if (e.target.closest('#hang')) return; next(); };
+    tap.textContent = '';
+    el.style.cursor = 'default';
     btns.querySelector('#hang').onclick = e => { e.stopPropagation(); tryHang(); };
-    next();
+    setTimeout(autoPlay, 1200);
   };
   const say = t => { lineEl.innerHTML = `<span>${esc(t)}</span>`; };
+  const holdFor = t => Math.min(6000, 1700 + t.replace(/\s/g, '').length * 120);
+  const autoPlay = async () => {
+    while (idx < sc.lines.length - 1 && el.isConnected) { await next(); await wait(holdFor(sc.lines[idx])); }
+  };
   const next = async () => {
     if (locked) return;
     if (idx >= sc.lines.length - 1) return;
     idx++;
     if (idx === sc.tear) { locked = true; tearDrop(el); await wait(1500); locked = false; }
     say(sc.lines[idx]);
-    if (idx === sc.lines.length - 1) { btns.querySelector('#hang').classList.remove('disabled'); tap.textContent = '끊기 버튼을 눌러 주세요'; }
+    if (idx === sc.lines.length - 1) { btns.querySelector('#hang').classList.remove('disabled'); }
   };
   const tryHang = () => {
     if (idx < sc.lines.length - 1 || locked) return;
